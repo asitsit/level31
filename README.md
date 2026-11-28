@@ -1,0 +1,438 @@
+# LEVEL 31
+
+Mini-site et mini-jeu rétro pour fêter mes 31 ans, mardi 15 décembre 2026, dans un bar à Paris.
+Les invités ouvrent un lien sur mobile, voient le lieu et l'heure, jouent à un runner qui traverse ma vie en 6 niveaux, répondent à des questions bonus, puis entrent leur prénom dans un classement. Le meilleur score gagne un petit trophée imprimé en 3D.
+
+Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans quel ordre, avec quelles règles et comment mettre en ligne.
+
+---
+
+## 1. Décisions déjà prises
+
+| Sujet | Décision |
+|---|---|
+| Type de jeu | Hybride : runner à un bouton + question bonus à la fin de chaque niveau |
+| Niveaux | 6 |
+| Plateforme | Mobile d'abord (portrait), fonctionne aussi sur ordinateur |
+| Hébergement | Vercel (site + fonctions serveur) |
+| Base de données | Supabase (table des scores) |
+| Saisie | Prénom uniquement |
+| Lot | Trophée imprimé en 3D pour le meilleur score |
+| Clôture | Mardi 15 décembre 2026 à 18h00 (heure de Paris) |
+| Direction artistique | Arcade rétro : fond `#0B0B2B`, rose `#FF2E88`, cyan `#2EF2FF`, jaune `#FFE600`, texte `#F4F4FF`, polices Press Start 2P et VT323 |
+
+## 2. Informations de la soirée (à remplir)
+
+Ces valeurs sont centralisées dans un seul fichier `config.js` pour ne rien chercher ailleurs.
+
+```
+PRENOM      = "[PRÉNOM]"
+DATE_TEXTE  = "Mardi 15 décembre 2026"
+HEURE       = "[HEURE]"
+BAR_NOM     = "[NOM DU BAR]"
+BAR_ADRESSE = "[ADRESSE], Paris"
+BAR_MAPS_URL= "[LIEN GOOGLE MAPS]"
+WHATSAPP_URL= "[LIEN WHATSAPP]"
+CLOTURE_ISO = "2026-12-15T18:00:00+01:00"
+```
+
+## 3. Structure de la page
+
+Une seule page, en scroll vertical.
+
+1. **Écran titre** : "LEVEL 31", ton prénom, bouton `PRESS START`.
+2. **Bloc infos**, visible sans jouer : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur).
+3. **Le jeu** en plein écran au clic sur START.
+4. **Écran de fin** : score détaillé, saisie du prénom, bouton "Enregistrer mon score".
+5. **Classement** : top 10, avec le temps restant avant la clôture et la description du lot.
+6. **Pied de page** : bouton "Je viens / Je ne viens pas" qui ouvre WhatsApp.
+
+Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu.
+
+## 4. Le jeu
+
+### 4.1 Mécanique de base
+
+- Runner à un bouton. Le personnage avance seul vers la droite, un tap (ou la barre espace, ou un clic) fait sauter. Maintenir le tap plus longtemps fait sauter un peu plus haut.
+- Zone de jeu logique de 360 par 640 pixels, mise à l'échelle pour remplir l'écran en gardant les proportions. Rendu en `<canvas>`.
+- Vitesse de défilement constante par niveau, légèrement croissante d'un niveau à l'autre.
+- Chaque niveau dure environ 25 secondes de jeu, calculées par la distance à parcourir (pas par un chrono qui continue pendant la question).
+- 3 vies pour toute la partie. Toucher un obstacle retire une vie, donne 1,5 seconde d'invincibilité (clignotement) et continue. À 0 vie, la partie s'arrête, le score est conservé.
+- Les objets à ramasser donnent 10 points chacun.
+- Les obstacles et les objets sont placés par des **motifs fixes** définis dans les données du niveau (pas d'aléatoire). Cela rend le score maximum calculable, utile pour la validation côté serveur.
+
+### 4.2 Question bonus (fin des niveaux 1 à 5)
+
+Le but est que le quiz ne coupe pas le rythme.
+
+- À la fin du niveau, le personnage continue de courir lentement sur un décor calme, une question apparaît en bas de l'écran avec 3 réponses larges et faciles à toucher.
+- Chrono de 10 secondes, affiché par une barre qui se vide. Pas de réponse = 0 point.
+- Bonne réponse : +100 points, animation courte. Mauvaise réponse : 0 point (pas de pénalité), la bonne réponse s'affiche 1 seconde.
+- Les niveaux 1 à 5 possèdent chacun un pool de 3 questions, dont 2 sont tirées au hasard au début de la partie. Le niveau 6 (plage) n'a pas de question : c'est un niveau bonus de détente. Les invités ne verront donc pas toujours les mêmes et ne pourront pas tout se souffler.
+- Le quiz dure au maximum 25 secondes par niveau, puis on enchaîne avec une carte souvenir de 3 secondes. Il y a donc 10 questions par partie au maximum (5 niveaux, 2 questions).
+
+### 4.3 Score
+
+| Événement | Points |
+|---|---|
+| Objet ramassé | +10 |
+| Niveau terminé | +100 |
+| Bonne réponse au quiz | +100 |
+| Bonus vitesse du niveau | +1 par seconde restante sous le temps cible (plafonné à +20) |
+| Vie restante à la fin de la partie | +200 par vie |
+| Bague ramassée (niveau 5, bonus mariage) | +200 |
+| Confettis ramassés dans le mini-niveau mariage | +10 chacun (10 au maximum) |
+
+Le score maximum théorique est calculé dans `scoring.js` à partir des données des niveaux (nombre d'objets, 6 niveaux, 10 questions, bague et confettis du bonus mariage, bonus vitesse plafonné, 3 vies). Il est utilisé comme plafond de validation.
+
+### 4.4 Fin de partie
+
+- Victoire (6 niveaux terminés) : écran "LEVEL 31 COMPLETE" avec feux d'artifice en pixels, détail du score.
+- Défaite (0 vie) : écran "GAME OVER", score partiel, possibilité d'enregistrer ou de rejouer.
+- Dans les deux cas : saisie du prénom (12 caractères max, lettres, chiffres, espaces, tirets et accents autorisés), bouton enregistrer, bouton rejouer.
+- Le nombre de parties n'est pas limité. Seul le meilleur score de chaque joueur est conservé.
+
+## 5. Les 6 niveaux
+
+Les contenus viennent de ce que tu as raconté et de tes photos. Légende :
+- `✓` = bonne réponse
+- `[À CONFIRMER]` = je ne suis pas certain, ou tu ne m'as pas donné l'info
+- `[PROPOSITION]` = idée de ma part, à valider ou remplacer
+
+Aucun fait sur ta vie n'est inventé : tout ce qui n'est pas confirmé est marqué.
+
+### 5.0 Chronologie et personnage
+
+Un seul personnage en pixels, mais son look change à chaque niveau. Le look est une **hypothèse** construite à partir de tes photos (à valider : voir section 11).
+
+| Niveau | Période | Look du personnage (sprite) |
+|---|---|---|
+| 1 | 0 à 5 ans | Petit garçon, casquette noire, t-shirt vert fluo, pose biceps au saut |
+| 2 | Collège | Ado, lunettes fines, cheveux bruns, t-shirt jaune et bleu marine |
+| 3 | Classe prépa | Lunettes fines métalliques, cheveux en bataille, veste sombre |
+| 4 | Centrale Lyon | Teddy bleu marine à manches grises, t-shirt orange, cheveux en pointes |
+| 5 | Aujourd'hui | Lunettes en écaille, barbe taillée, blazer gris, chemise blanche, micro-casque |
+| 6 | Level 31 | Lunettes de soleil, chemise à motifs colorés, bouc |
+| Bonus mariage | Niveau 5 | La mariée (blonde, robe blanche), puis le marié en costard vert devant la mairie |
+
+Option très drôle : afficher une de tes vraies photos de la période sur la carte souvenir (en basse définition, effet pixel). Attention : le site est public pour quiconque a le lien, donc ne mets que des photos que tu es à l'aise de partager et compresse-les (moins de 100 Ko chacune). Décision à prendre en section 11.
+
+### Niveau 1 : 0 à 5 ans, Val d'Oise
+- **Décor** : chambre d'enfant et jardin de pavillon, tons chauds.
+- **À ramasser** : doudous (morceaux de pyjama bleu), jouets, bonbons.
+- **Obstacles** : briques de Lego au sol, ballon qui roule `[PROPOSITION]`.
+- **Carte souvenir** : "Niveau 1 terminé : doudou récupéré, bonbons engloutis. Les dents s'en souviennent encore."
+- **Questions (pool de 3)** :
+  1. Comment s'écrit le nom de la ville où il a grandi ? (confirmé : Montsoult, avec un L et un T)
+     - ✓ MONTSOULT / MONTSOU / MONSOULT
+  2. Quel était son doudou ?
+     - ✓ Un morceau de pyjama bleu / Un torchon / Une écharpe
+  3. Qu'est-ce qu'il mangeait en quantité industrielle ?
+     - ✓ Des bonbons / Des brocolis / Des endives
+
+### Niveau 2 : Collège (Marcel Pagnol), le gamer
+- **Décor** : chambre sombre éclairée par un écran, posters pixelisés, console portable générique et manette générique (pas de logo officiel).
+- **À ramasser** : pièces, manettes, cartouches.
+- **Obstacles** : parent qui crie d'éteindre la console, coupure de connexion `[PROPOSITION]`.
+- **Carte souvenir** : "Niveau 2 terminé : Game Boy dans le sac, Call of Duty dans la tête. Les devoirs attendront."
+- **Questions (pool de 3)** :
+  1. À quel jeu jouait-il le plus au collège ?
+     - ✓ Call of Duty / FIFA / Animal Crossing
+  2. Comment s'appelait son collège ?
+     - ✓ Marcel Pagnol / Jean Moulin / Victor Hugo
+  3. Quelle console portable a le plus voyagé dans son sac ?
+     - ✓ Game Boy / PSP / Calculatrice graphique
+
+### Niveau 3 : Classe prépa
+- **Décor** : salle de classe, tableau noir, rangées de tables, piles de copies. Une petite scène de gare en transition.
+- **À ramasser** : bonnes notes (20/20), devoirs maison (DM) rendus à l'heure.
+- **Obstacles** : les profs (qui interrogent à l'oral, "colle"), piles de polycopiés `[PROPOSITION]`.
+- **Carte souvenir** : "Niveau 3 terminé : MPSI puis PSI, un DM de maths à la fois."
+- **Questions (pool de 3)** :
+  1. Quelle est sa pire note à un DM de maths ?
+     - ✓ 2 sur 20 / 1 sur 20 / 3 sur 20
+  2. Quel a été son parcours en prépa ? (sans étoile dans les réponses)
+     - ✓ MPSI puis PSI / MPSI puis MP / PCSI puis PSI
+  3. Quelle ligne de train prenait-il pour rentrer de l'école ? (confirmé : la ligne H)
+     - ✓ La ligne H / La ligne N / La ligne L
+
+### Niveau 4 : Centrale Lyon
+- **Décor** : campus et soirées étudiantes à Lyon, un lion en pixels (emblème de l'école, dessin original, pas de logo officiel).
+- **À ramasser** : bouteilles de Kronenbourg (bouteille générique, sans logo de marque).
+- **Obstacles** : flaques de vomi au sol.
+- **Personnage** : en teddy bleu marine à manches grises.
+- **Carte souvenir** `[À VALIDER]` : "Niveau 4 terminé : un teddy, une Kronenbourg et deux présidences (BDE et WEI). NAYTO est entré dans la légende."
+- **Questions (pool de 3)** :
+  1. Quel était son surnom à Centrale Lyon ?
+     - ✓ NAYTO / NAITO / NETTO
+  2. Quelle bière revient le plus dans ses souvenirs ?
+     - ✓ Une Kronenbourg / Une tisane / Un jus d'orange tiède
+  3. Comment s'appelait sa première coloc ?
+     - ✓ La Taverne / L'Auberge / Le Donjon `[PROPOSITION pour la 3e réponse]`
+- **À enrichir** : d'autres anecdotes de Centrale Lyon pour agrandir le pool (voir section 11).
+
+### Niveau 5 : Aujourd'hui, facilitateur
+- **Décor** : salle d'atelier avec grand mur, post-its de toutes les couleurs.
+- **À ramasser** : post-its.
+- **Obstacles** : participants qui bloquent (bras croisés, "oui mais...", micro coupé) `[PROPOSITION]`.
+- **Carte souvenir** : "Niveau 5 terminé : tous les blocages ont fini en post-it."
+- **Questions (pool de 3)** :
+  1. Quel est l'objet le plus précieux d'un facilitateur ?
+     - ✓ Le post-it / Le fax / Le diapason
+  2. Quel est le nom de la colle derrière le post-it ? Réponses : Méga sticky / Super sticky / Juste sticky. `[À CONFIRMER la bonne réponse]`
+  3. `[À TROUVER]` Un autre fait vrai sur le métier (voir section 11).
+
+#### Bonus du niveau 5 : la bague (mini-niveau mariage)
+- **Déclencheur** : une bague est posée sur le sol à un endroit précis du niveau 5. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
+- **Transformation** : en touchant la bague, le personnage se transforme en **la mariée** : une femme blonde en robe blanche (sprite à part). Elle remplace le personnage pour toute la durée du bonus.
+- **Mini-niveau** : environ 8 secondes de course automatique à Avignon, grand soleil. Décor : platanes, remparts et pont en pixels (dessin original), confettis `[PROPOSITION]`. Pas d'obstacle dangereux, aucune vie perdue : le but est de ramasser des confettis.
+- **Arrivée** : la mariée arrive devant une mairie où attend un personnage en **costard vert** (le marié). Petite animation de 2 secondes (cœurs, confettis).
+- **Retour** : la mariée disparaît, le personnage de [PRÉNOM] réapparaît, et le niveau 5 reprend à l'endroit exact où le joueur l'avait quitté.
+- **Points** : +200 pour la bague, +10 par confetti (10 au maximum).
+- **Mini-carte** : "Bonus débloqué : la bague. Mariage à Avignon, costard vert, grand soleil."
+- **Pour l'implémentation** : le mini-niveau est un niveau de plus dans `levels.js`, marqué `bonus: true`, avec un point d'entrée dans le niveau 5. Il utilise le sprite `mariee`, et la scène finale utilise les sprites `mairie` et `marie` (costard vert). Le moteur doit sauvegarder la position du niveau 5 à l'entrée du bonus et la restaurer à la sortie.
+- **Limite connue** : la mariée est dessinée à partir de ta description (blonde, robe blanche). Aucune photo n'est utilisée.
+
+### Niveau 6 : LEVEL 31, la plage (niveau bonus, sans question)
+- **Décor** : plage, cocotiers, coucher de soleil, mer en pixels. Trois sections de décor, une par destination, avec une palette légèrement différente : Philippines, Guadeloupe, La Réunion.
+- **À ramasser** : noix de coco, cocktails.
+- **Obstacles** : crabes, vagues, parasols `[PROPOSITION]`.
+- **Personnage** : lunettes de soleil, chemise à motifs colorés.
+- **Questions** : aucune.
+- **Carte souvenir** : "Niveau 31 : Philippines, Guadeloupe, La Réunion. Maintenant, le vrai trophée, c'est le bar."
+- **Fin** : panneau "LEVEL 31 COMPLETE", feux d'artifice.
+
+### Format des données de niveau (`levels.js`)
+
+```js
+export const LEVELS = [
+  {
+    id: 1,
+    nom: "0 à 5 ans",
+    sousTitre: "Val d'Oise",
+    personnage: "enfant",         // look du sprite : enfant, college, prepa, teddy, facilitateur, plage
+    palette: { ciel: "#...", sol: "#...", accent: "#..." },
+    vitesse: 150,                 // pixels par seconde
+    longueur: 3750,               // pixels à parcourir
+    tempsCible: 25,               // secondes, pour le bonus vitesse
+    objet: { nom: "doudou", sprite: "doudou" },
+    obstacle: { nom: "lego", sprite: "lego" },
+    motifs: [                     // positions fixes, triées par x
+      { x: 400,  type: "objet",    y: 0 },
+      { x: 650,  type: "obstacle" },
+      { x: 900,  type: "objet",    y: 60 }
+    ],
+    bonus: null,                  // niveau 5 : { declencheur: { x: 1800 }, niveauId: "mariage", points: 200 }
+    carteSouvenir: "[à rédiger]",
+    questions: [                  // pool de 3
+      { q: "...", reponses: ["A", "B", "C"], bonne: 0 }
+    ]
+  }
+];
+```
+
+Pour ajouter ou modifier du contenu, on touche uniquement `levels.js`. Le moteur de jeu ne change pas.
+
+## 6. Architecture technique
+
+### 6.1 Choix et raisons
+
+- **Front** : HTML, CSS et JavaScript natif avec `<canvas>`. Pas de framework, pas d'étape de build. Plus simple à déboguer et à déployer sur Vercel.
+- **API** : fonctions serverless Vercel (dossier `api/`, Node.js). Le navigateur n'écrit jamais directement dans Supabase.
+- **Base** : Supabase (Postgres). Accès uniquement via l'API, avec la clé `service_role` stockée dans les variables d'environnement Vercel.
+- **Pourquoi passer par une API** : une clé publique dans le navigateur permettrait à n'importe qui d'envoyer n'importe quel score. L'API peut vérifier la clôture, le format du prénom et un plafond de score. Cela réduit la triche sans l'empêcher totalement (voir section 9).
+- **Pas de dépendance npm** : l'API appelle directement l'interface REST de Supabase avec `fetch`.
+
+### 6.2 Arborescence
+
+```
+level31/
+  README.md
+  package.json
+  vercel.json
+  .env.example
+  .gitignore
+  config.js
+  index.html
+  style.css
+  src/
+    main.js            // orchestration des écrans
+    engine.js          // boucle de jeu, physique, collisions
+    levels.js          // données des 6 niveaux
+    quiz.js            // affichage et logique des questions
+    scoring.js         // calcul du score et du maximum théorique
+    sprites.js         // sprites pixel dessinés en code
+    audio.js           // bruitages optionnels (WebAudio, aucun fichier)
+    leaderboard.js     // appels à l'API
+    ics.js             // génération du fichier calendrier
+  api/
+    scores.js          // GET top 10, POST score
+  supabase/
+    schema.sql
+```
+
+### 6.3 Schéma Supabase (`supabase/schema.sql`)
+
+```sql
+create table if not exists public.scores (
+  id          uuid primary key default gen_random_uuid(),
+  player_id   uuid not null unique,
+  name        text not null check (char_length(name) between 1 and 12),
+  score       integer not null check (score >= 0),
+  details     jsonb,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create index if not exists scores_score_idx on public.scores (score desc);
+
+-- Sécurité : aucune politique publique. Seule la clé service_role (API) peut lire et écrire.
+alter table public.scores enable row level security;
+```
+
+`player_id` est un identifiant aléatoire généré une fois dans le navigateur (`localStorage`). Il permet de garder le meilleur score par joueur même si deux invités ont le même prénom.
+
+### 6.4 API
+
+**`GET /api/scores`**
+- Retourne `{ scores: [{ name, score }], closed: boolean, closesAt: "..." }` avec les 10 meilleurs, triés par score décroissant.
+- En-tête de cache court (quelques secondes) pour ne pas surcharger la base.
+
+**`POST /api/scores`**
+- Corps : `{ playerId, name, score, details }`.
+- Validations côté serveur, dans cet ordre :
+  1. Clôture : refuse si l'heure actuelle dépasse `2026-12-15T18:00:00+01:00` (réponse 403, message clair).
+  2. `playerId` est un UUID valide.
+  3. `name` : 1 à 12 caractères, nettoyé (suppression des caractères de contrôle, espaces superflus).
+  4. `score` : entier entre 0 et le maximum théorique (valeur codée dans l'API, doit rester synchronisée avec `scoring.js`).
+  5. `details` : objet de taille limitée (par exemple moins de 1 Ko).
+  6. Limite de fréquence simple : 1 envoi par `playerId` toutes les 5 secondes.
+- Action : si le joueur n'existe pas, insertion. S'il existe, mise à jour uniquement si le nouveau score est supérieur à l'ancien.
+- Réponse : `{ ok: true, rank, best }`.
+
+**Variables d'environnement Vercel** (jamais dans le code ni dans le dépôt) :
+```
+SUPABASE_URL=...
+SUPABASE_SERVICE_ROLE_KEY=...
+```
+
+### 6.5 Comportement hors ligne ou en cas d'erreur
+
+- Si l'enregistrement échoue (réseau, serveur), le score est gardé dans `localStorage`, un message explique la situation et un bouton "Réessayer" est proposé.
+- Le classement affiche "Classement indisponible" plutôt qu'une page cassée.
+
+## 7. Plan de construction
+
+Chaque étape a un critère de réussite. On ne passe à la suivante que si elle est validée sur un vrai téléphone.
+
+### Étape 0 : préparation (15 min)
+- [ ] Dépôt Git créé (GitHub), relié à Vercel.
+- [ ] Projet Supabase créé, `schema.sql` exécuté dans l'éditeur SQL.
+- [ ] Variables `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` ajoutées dans Vercel (Production et Preview).
+- [ ] `.env.example` et `.gitignore` en place (le vrai `.env` n'est jamais commité).
+- **Critère** : `GET /api/scores` retourne une liste vide sans erreur une fois l'API écrite.
+
+### Étape 1 : squelette de la page (30 min)
+- [ ] `index.html`, `style.css`, `config.js`, écrans titre, infos, fin, classement (vides).
+- [ ] Polices Google Fonts chargées, direction artistique appliquée.
+- [ ] Bouton itinéraire, bouton calendrier, bouton WhatsApp fonctionnels.
+- **Critère** : la page est lisible et jolie sur un petit écran (320 px de large), les infos sont visibles sans scroller trop loin.
+
+### Étape 2 : moteur de jeu minimal (1 à 2 h)
+- [ ] Canvas à l'échelle, boucle à 60 images par seconde, saut au tap.
+- [ ] Un niveau avec motifs fixes, objets, obstacles, collisions, 3 vies, score affiché.
+- [ ] Sprites simples dessinés en code (personnage, 1 objet, 1 obstacle).
+- **Critère** : le niveau est jouable de bout en bout, sans à-coups, sur 2 téléphones.
+
+### Étape 3 : les 6 niveaux (1 à 2 h)
+- [ ] `levels.js` rempli avec les 6 niveaux, palettes, vitesses, motifs.
+- [ ] Transition entre niveaux, carte souvenir de 3 secondes.
+- [ ] Mini-niveau bonus mariage (bague, portail, retour au niveau 5).
+- [ ] Difficulté progressive, niveau 1 très facile, niveau 6 plus nerveux mais fair.
+- **Critère** : une partie complète dure entre 4 et 6 minutes quiz compris.
+
+### Étape 4 : quiz (1 h)
+- [ ] `quiz.js` : tirage de 2 questions parmi 3 pour les niveaux 1 à 5 (pas de quiz au niveau 6), chrono de 10 secondes, +100 points.
+- [ ] Le personnage continue de courir lentement pendant la question.
+- **Critère** : on peut répondre d'un pouce sans zoom ni erreur de toucher.
+
+### Étape 5 : score et fin de partie (45 min)
+- [ ] `scoring.js` avec toutes les règles de la section 4.3 et le maximum théorique.
+- [ ] Écrans victoire et game over avec le détail du score.
+- **Critère** : un test automatisé simple (console) vérifie que le score maximum calculé correspond à une partie parfaite simulée.
+
+### Étape 6 : API et classement (1 à 2 h)
+- [ ] `api/scores.js` avec GET et POST, toutes les validations de la section 6.4.
+- [ ] `leaderboard.js` : envoi, affichage du top 10, gestion des erreurs, compte à rebours de clôture.
+- [ ] Test manuel : envoi d'un score valide, d'un score trop élevé (refusé), d'un prénom vide (refusé), d'un envoi après clôture (refusé, en changeant temporairement la date).
+- **Critère** : deux téléphones différents voient le même classement après envoi.
+
+### Étape 7 : finitions (1 h)
+- [ ] Effet écran CRT léger, bruitages WebAudio activables (coupés par défaut), vibration courte au contact si supportée.
+- [ ] Aperçu de partage soigné (balises Open Graph : titre, description, image carrée du canvas Design) pour que le lien dans WhatsApp soit joli.
+- [ ] Pause automatique si l'onglet perd le focus.
+- **Critère** : le lien collé dans WhatsApp affiche un aperçu propre.
+
+### Étape 8 : tests réels (1 à 2 h)
+- [ ] iPhone Safari, Android Chrome, petit écran, grand écran, ordinateur.
+- [ ] Mode économie d'énergie, connexion 4G faible, rotation de l'écran.
+- [ ] 3 amis testent sans explication et notent ce qui bloque.
+- [ ] Correction des problèmes remontés.
+- **Critère** : personne n'est bloqué avant la fin du niveau 1.
+
+### Étape 9 : mise en ligne et envoi
+- [ ] Déploiement en production sur Vercel, vérification du lien final.
+- [ ] Remplacement des placeholders (heure, bar, adresse, liens).
+- [ ] Envoi du lien et du visuel carré sur WhatsApp, au plus tard lundi 7 décembre.
+- [ ] Mardi 15 décembre à 18h : le classement se ferme, tu relèves le gagnant et lui remets le trophée.
+
+## 8. Calendrier indicatif (aujourd'hui : samedi 28 novembre 2026)
+
+| Dates | Objectif |
+|---|---|
+| 28 et 29 novembre | Étapes 0 à 2, questions et contenus de niveaux fournis |
+| 30 novembre au 3 décembre | Étapes 3 à 6 |
+| 4 au 6 décembre | Étapes 7 et 8 |
+| Au plus tard le 7 décembre | Étape 9, envoi aux invités |
+| 15 décembre à 18h | Clôture du classement |
+
+## 9. Limites connues
+
+- **Triche** : le classement ne peut pas être rendu infalsifiable. Un invité technique pourrait appeler l'API directement avec un score plausible. Le plafond de score, la limite de fréquence et la clôture limitent le risque. Pour un trophée entre amis, c'est suffisant. Tu peux valider le gagnant en regardant le détail (`details`) de son score.
+- **Même prénom** : deux invités avec le même prénom restent distincts grâce à `player_id`, mais s'affichent pareil. Un invité qui vide les données de son navigateur devient un nouveau joueur.
+- **Offres gratuites** : l'usage prévu (quelques dizaines de joueurs sur une dizaine de jours) devrait rester largement dans les offres gratuites de Vercel et Supabase. Je ne suis pas certain des conditions exactes à ce jour, vérifie les pages de tarifs avant la mise en ligne. Supabase met parfois en pause les projets gratuits inactifs : lance quelques parties de test quelques jours avant l'envoi pour t'assurer que le projet est actif.
+- **Données personnelles** : seuls un prénom, un score et un identifiant aléatoire sont stockés. Ajoute une phrase d'information sous le champ de saisie ("Ton prénom et ton score sont visibles dans le classement").
+- **Compatibilité** : le jeu n'a pas encore été testé. Les performances sur d'anciens téléphones sont à vérifier à l'étape 8.
+- **Droits d'image** : pas de logos officiels, de personnages sous licence ni de musiques existantes. Tous les sprites et sons sont créés en code.
+
+## 10. Consignes de qualité
+
+- Tout le texte visible est en français, sans tiret cadratin.
+- Contraste élevé et tailles de texte lisibles (texte courant d'au moins 20 px en VT323).
+- Zones tactiles d'au moins 44 px.
+- Aucun effet clignotant rapide, bruitages coupés par défaut.
+- Le code reste simple : fonctions courtes, commentaires utiles, données séparées du moteur.
+- Aucune clé secrète dans le dépôt.
+
+## 11. Reste à confirmer ou à fournir
+
+### Infos pratiques
+- Heure de début, nom et adresse du bar, prénom exact à afficher.
+
+### Questions encore ouvertes
+- Niveau 5, colle du post-it : quelle est la bonne réponse (méga sticky, super sticky ou juste sticky) ? "Super Sticky" existe aussi comme gamme de produits, la question peut prêter à débat.
+- Niveau 5, 3e question : un autre fait vrai sur ton métier (phrase culte, couleur de post-it préférée, outil fétiche, nombre de post-its par atelier).
+- Niveau 4 : d'autres anecdotes de Centrale Lyon pour agrandir le pool (BDE, WEI, soirées, lieux, phrases cultes).
+
+### Cartes souvenir
+- Carte du niveau 4 : garder la version avec "deux présidences (BDE et WEI)" ou revenir à "un teddy, une Kronenbourg, un surnom" ?
+
+### Photos et personnage
+- Les looks de la section 5.0 sont-ils les bons pour chaque période ?
+- Photos (basse définition) sur les cartes souvenir, ou uniquement des sprites en pixels ? Par défaut : uniquement des sprites.
+
+### Quiz
+- Les mauvaises réponses te font-elles rire ? Dis-moi ce qu'il faut changer.
+
+### Valeurs par défaut en attendant
+Tant que ces points ne sont pas tranchés, le code utilise les placeholders de `config.js` et les textes marqués `[PROPOSITION]` de ce README. Chaque contenu se change dans `levels.js` sans toucher au moteur.

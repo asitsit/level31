@@ -1,0 +1,15 @@
+{
+  "name": "level31",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mini-site et mini-jeu rétro pour un anniversaire",
+  "scripts": {
+    "dev": "vercel dev",
+    "static": "python -m http.server 8080",
+    "check": "node scripts/check.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

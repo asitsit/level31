@@ -1,0 +1,134 @@
+// API du classement (fonction serverless Vercel).
+// GET  /api/scores : top 10, état de clôture.
+// POST /api/scores : enregistre un score, garde le meilleur par joueur.
+// Le navigateur ne parle jamais directement à Supabase : seule cette API
+// connaît la clé service_role (variable d'environnement Vercel).
+
+import { CONFIG } from "../config.js";
+import { scoreMaximum } from "../src/scoring.js";
+
+const SCORE_MAX = scoreMaximum();
+const CLOTURE = Date.parse(CONFIG.CLOTURE_ISO);
+const DELAI_ENTRE_ENVOIS_MS = 5000;
+const DETAILS_MAX_OCTETS = 1024;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NOM_RE = /^[\p{L}\p{M}\p{N} -]+$/u;
+
+export default async function handler(req, res) {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return envoyer(res, 500, { error: "Configuration serveur manquante." });
+  }
+  try {
+    if (req.method === "GET") return await lireClassement(res);
+    if (req.method === "POST") return await enregistrer(req, res);
+    res.setHeader("Allow", "GET, POST");
+    return envoyer(res, 405, { error: "Méthode non autorisée." });
+  } catch (err) {
+    console.error(err);
+    return envoyer(res, 502, { error: "Classement indisponible pour le moment." });
+  }
+}
+
+async function lireClassement(res) {
+  const scores = await supabase("scores?select=name,score&order=score.desc,updated_at.asc&limit=10");
+  res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=10");
+  return envoyer(res, 200, { scores, closed: estClos(), closesAt: CONFIG.CLOTURE_ISO });
+}
+
+async function enregistrer(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const corps = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+
+  // 1. Clôture
+  if (estClos()) return envoyer(res, 403, { error: "Le classement est clos. Rendez-vous au bar !" });
+
+  // 2. Identifiant joueur
+  const playerId = String(corps.playerId || "");
+  if (!UUID_RE.test(playerId)) return envoyer(res, 400, { error: "Identifiant de joueur invalide." });
+
+  // 3. Prénom
+  const name = nettoyerNom(corps.name);
+  if (!name) return envoyer(res, 400, { error: "Prénom invalide : 1 à 12 lettres, chiffres, espaces ou tirets." });
+
+  // 4. Score
+  const score = corps.score;
+  if (!Number.isInteger(score) || score < 0 || score > SCORE_MAX) {
+    return envoyer(res, 400, { error: "Score invalide." });
+  }
+
+  // 5. Détails
+  const details = corps.details ?? null;
+  if (details !== null && (typeof details !== "object" || Array.isArray(details))) {
+    return envoyer(res, 400, { error: "Détails invalides." });
+  }
+  if (Buffer.byteLength(JSON.stringify(details)) > DETAILS_MAX_OCTETS) {
+    return envoyer(res, 400, { error: "Détails trop volumineux." });
+  }
+
+  // 6. Limite de fréquence
+  const filtre = `player_id=eq.${playerId}`;
+  const [existant] = await supabase(`scores?${filtre}&select=score,last_submit_at`);
+  const maintenant = new Date().toISOString();
+  if (existant && Date.now() - Date.parse(existant.last_submit_at) < DELAI_ENTRE_ENVOIS_MS) {
+    return envoyer(res, 429, { error: "Doucement ! Réessaie dans quelques secondes." });
+  }
+
+  let best = score;
+  if (!existant) {
+    await supabase("scores", "POST", { player_id: playerId, name, score, details, last_submit_at: maintenant });
+  } else if (score > existant.score) {
+    await supabase(`scores?${filtre}`, "PATCH", { name, score, details, updated_at: maintenant, last_submit_at: maintenant });
+  } else {
+    best = existant.score;
+    await supabase(`scores?${filtre}`, "PATCH", { name, last_submit_at: maintenant });
+  }
+
+  const rank = (await compter(`scores?select=id&score=gt.${best}`)) + 1;
+  return envoyer(res, 200, { ok: true, rank, best });
+}
+
+/** Supprime les caractères de contrôle et les espaces superflus, puis vérifie le format. */
+export function nettoyerNom(brut) {
+  if (typeof brut !== "string") return null;
+  const nom = brut
+    .normalize("NFC")
+    .replace(/[\p{Cc}\p{Cf}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const longueur = [...nom].length;
+  if (longueur < 1 || longueur > 12 || !NOM_RE.test(nom)) return null;
+  return nom;
+}
+
+function estClos() {
+  return Date.now() > CLOTURE;
+}
+
+function envoyer(res, statut, donnees) {
+  res.status(statut).json(donnees);
+}
+
+function entetes(extra = {}) {
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return { apikey: cle, Authorization: `Bearer ${cle}`, "Content-Type": "application/json", ...extra };
+}
+
+async function supabase(chemin, methode = "GET", corps) {
+  const reponse = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${chemin}`, {
+    method: methode,
+    headers: entetes({ Prefer: "return=minimal" }),
+    body: corps ? JSON.stringify(corps) : undefined,
+  });
+  if (!reponse.ok) throw new Error(`Supabase ${methode} ${reponse.status} : ${await reponse.text()}`);
+  return methode === "GET" ? reponse.json() : null;
+}
+
+async function compter(chemin) {
+  const reponse = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${chemin}`, {
+    method: "HEAD",
+    headers: entetes({ Prefer: "count=exact" }),
+  });
+  if (!reponse.ok) throw new Error(`Supabase HEAD ${reponse.status}`);
+  const plage = reponse.headers.get("content-range") || "*/0"; // ex. "0-4/5" ou "*/0"
+  return Number(plage.split("/")[1]) || 0;
+}
