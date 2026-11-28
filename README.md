@@ -122,8 +122,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 1 : 0 à 5 ans, Val d'Oise
 - **Décor** : chambre d'enfant et jardin de pavillon, tons chauds.
-- **À ramasser** : doudous (morceaux de pyjama bleu), jouets, bonbons.
-- **Obstacles** : briques de Lego au sol, ballon qui roule `[PROPOSITION]`.
+- **À ramasser** : bonbons (bonbons emballés, sucette).
+- **Obstacles** : briques de construction au sol, ballon qui roule (on les saute ou on les esquive).
 - **Carte souvenir** : "Niveau 1 terminé : doudou récupéré, bonbons engloutis. Les dents s'en souviennent encore."
 - **Questions (pool de 3)** :
   1. Comment s'écrit le nom de la ville où il a grandi ? (confirmé : Montsoult, avec un L et un T)
@@ -135,8 +135,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 2 : Collège (Marcel Pagnol), le gamer
 - **Décor** : chambre sombre éclairée par un écran, posters pixelisés, console portable générique et manette générique (pas de logo officiel).
-- **À ramasser** : pièces, manettes, cartouches.
-- **Obstacles** : parent qui crie d'éteindre la console, coupure de connexion `[PROPOSITION]`.
+- **À ramasser** : pièces, manettes.
+- **Obstacles** : parent qui crie d'éteindre la console (à esquiver), coupure de connexion (panneau, à sauter).
 - **Carte souvenir** : "Niveau 2 terminé : Game Boy dans le sac, Call of Duty dans la tête. Les devoirs attendront."
 - **Questions (pool de 3)** :
   1. À quel jeu jouait-il le plus au collège ?
@@ -148,8 +148,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 3 : Classe prépa
 - **Décor** : salle de classe, tableau noir, rangées de tables, piles de copies. Une petite scène de gare en transition.
-- **À ramasser** : bonnes notes (20/20), devoirs maison (DM) rendus à l'heure.
-- **Obstacles** : les profs (qui interrogent à l'oral, "colle"), piles de polycopiés `[PROPOSITION]`.
+- **À ramasser** : bonnes notes (20/20), lunettes.
+- **Obstacles** : les profs (qui interrogent à l'oral, "colle", à esquiver), piles de polycopiés `[PROPOSITION]` (à sauter).
 - **Carte souvenir** : "Niveau 3 terminé : MPSI puis PSI, un DM de maths à la fois."
 - **Questions (pool de 3)** :
   1. Quelle est sa pire note à un DM de maths ?
@@ -161,7 +161,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 4 : Centrale Lyon
 - **Décor** : campus et soirées étudiantes à Lyon, un lion en pixels (emblème de l'école, dessin original, pas de logo officiel).
-- **À ramasser** : bouteilles de Kronenbourg (bouteille générique, sans logo de marque).
+- **À ramasser** : bouteilles de Kronenbourg génériques (sans logo ni nom de marque).
 - **Obstacles** : flaques de vomi au sol.
 - **Personnage** : en teddy bleu marine à manches grises.
 - **Carte souvenir** `[À VALIDER]` : "Niveau 4 terminé : un teddy, une Kronenbourg et deux présidences (BDE et WEI). NAYTO est entré dans la légende."
@@ -177,7 +177,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau 5 : Aujourd'hui, facilitateur
 - **Décor** : salle d'atelier avec grand mur, post-its de toutes les couleurs.
 - **À ramasser** : post-its.
-- **Obstacles** : participants qui bloquent (bras croisés, "oui mais...", micro coupé) `[PROPOSITION]`.
+- **Obstacles** : participants qui bloquent, bras croisés (à esquiver).
+- **Carte de début** : affiche "BONUS : BAGUE".
 - **Carte souvenir** : "Niveau 5 terminé : tous les blocages ont fini en post-it."
 - **Questions (pool de 3)** :
   1. Quel est l'objet le plus précieux d'un facilitateur ?
@@ -188,7 +189,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 #### Bonus du niveau 5 : la bague (mini-niveau mariage)
 - **Déclencheur** : une bague est posée sur le sol à un endroit précis du niveau 5. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
 - **Transformation** : en touchant la bague, le personnage se transforme en **la mariée** : une femme blonde en robe blanche (sprite à part). Elle remplace le personnage pour toute la durée du bonus.
-- **Mini-niveau** : environ 8 secondes de course automatique à Avignon, grand soleil. Décor : platanes, remparts et pont en pixels (dessin original), confettis `[PROPOSITION]`. Pas d'obstacle dangereux, aucune vie perdue : le but est de ramasser des confettis.
+- **Mini-niveau** : environ 8 secondes de course automatique à Avignon, grand soleil. Décor : platanes, remparts et pont en pixels (dessin original), confettis `[PROPOSITION]`. À ramasser : confettis et bouteilles de champagne. Attention aux barrières `[À CONFIRMER : font-elles perdre une vie ?]`.
 - **Arrivée** : la mariée arrive devant une mairie où attend un personnage en **costard vert** (le marié). Petite animation de 2 secondes (cœurs, confettis).
 - **Retour** : la mariée disparaît, le personnage de [PRÉNOM] réapparaît, et le niveau 5 reprend à l'endroit exact où le joueur l'avait quitté.
 - **Points** : +200 pour la bague, +10 par confetti (10 au maximum).
@@ -199,11 +200,19 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau 6 : LEVEL 31, la plage (niveau bonus, sans question)
 - **Décor** : plage, cocotiers, coucher de soleil, mer en pixels. Trois sections de décor, une par destination, avec une palette légèrement différente : Philippines, Guadeloupe, La Réunion.
 - **À ramasser** : noix de coco, cocktails.
-- **Obstacles** : crabes, vagues, parasols `[PROPOSITION]`.
+- **Obstacles** : crabes et vagues (à sauter), parasols (à esquiver).
 - **Personnage** : lunettes de soleil, chemise à motifs colorés.
 - **Questions** : aucune.
 - **Carte souvenir** : "Niveau 31 : Philippines, Guadeloupe, La Réunion. Maintenant, le vrai trophée, c'est le bar."
 - **Fin** : panneau "LEVEL 31 COMPLETE", feux d'artifice.
+
+### Carte de début de niveau
+
+Au début de chaque niveau, une carte s'affiche par-dessus le jeu jusqu'au premier toucher (8 secondes au maximum) : numéro et titre du niveau, portrait du personnage de face, ce qu'il faut ramasser, ce qu'il faut éviter (avec "SAUTE" ou "ESQUIVE" sous chaque obstacle). Les personnes et le parasol sont des obstacles "bloquants" : on ne peut pas les sauter, il faut changer de voie.
+
+### Storyboard
+
+`storyboard.html` dessine chaque niveau avec le vrai moteur : une scène en jeu, la carte de début et la planche des sprites. Les images exportées sont dans `docs/storyboard/`. L'habillage de chaque niveau (personnage, couleurs, décor, objets, obstacles) est dans `src/themes.js`.
 
 ### Format des données de niveau (`levels.js`)
 

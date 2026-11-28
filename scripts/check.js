@@ -24,6 +24,7 @@ function jouer(levels) {
   const traites = new Set();
   for (let i = 0; i < 120 * 60 * 10 && partie.phase !== "fin"; i++) {
     const entree = { saut: false, gauche: false, droite: false };
+    if (partie.phase === "intro") entree.saut = true; // ferme la carte de début de niveau
     if (partie.phase === "course") {
       const j = partie.joueur;
       const cible = partie.entites.find((e) => e.type === "objet" && !e.pris && e.x - partie.distance > 10);

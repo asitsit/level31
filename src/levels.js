@@ -4,7 +4,9 @@
 // - x    : distance sur la piste où se trouve le motif (triés par x croissant) ;
 // - voie : -1 gauche, 0 milieu, 1 droite ;
 // - y    : objets seulement, 0 au sol (se ramasse en courant), 1 en l'air (il faut sauter).
-// Tous les obstacles se sautent ou s'évitent en changeant de voie.
+// - sprite (optionnel) : force un sprite ; sinon les objets et obstacles du thème
+//   (src/themes.js) sont utilisés à tour de rôle.
+// Les obstacles "bloquants" du thème (personnes, parasol) ne se sautent pas : il faut changer de voie.
 // Au niveau 1, garder au moins 150 de x entre deux obstacles d'une même voie.
 //
 // Étape 2 : seul le niveau 1 est rempli. Les niveaux 2 à 6 et le bonus
@@ -13,19 +15,10 @@
 export const LEVELS = [
   {
     id: 1,
-    nom: "0 à 5 ans",
-    sousTitre: "Val d'Oise",
-    personnage: "enfant",
-    palette: {
-      ciel: "#FFB46B", cielHaut: "#FF7A59", accent: "#FFE600",
-      sol: "#4CAF50", solFonce: "#43A047", route: "#C9A27A", routeFonce: "#BC9670",
-    },
-    decorLateral: { sprite: "arbre", periode: 90, echelle: 3.2 },
+    theme: "enfant",              // habillage : voir src/themes.js
     vitesse: 150,
     longueur: 3750,
     tempsCible: 25,
-    objet: { nom: "doudou", sprite: "doudou" },
-    obstacle: { nom: "lego", sprite: "lego" },
     motifs: [
       { x: 450, type: "objet", voie: 0, y: 0 },
       { x: 520, type: "objet", voie: 0, y: 0 },
