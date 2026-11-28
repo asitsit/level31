@@ -109,12 +109,21 @@ function envoyer(res, statut, donnees) {
 }
 
 function entetes(extra = {}) {
-  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return { apikey: cle, Authorization: `Bearer ${cle}`, "Content-Type": "application/json", ...extra };
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY.trim();
+  const base = { apikey: cle, "Content-Type": "application/json", ...extra };
+  // Nouvelles clés Supabase (sb_secret_...) : uniquement dans "apikey", refusées en Bearer.
+  // Anciennes clés service_role (JWT) : aussi en Bearer.
+  if (!cle.startsWith("sb_")) base.Authorization = `Bearer ${cle}`;
+  return base;
+}
+
+/** Tolère une URL collée avec un "/" final ou "/rest/v1". */
+function urlSupabase() {
+  return process.env.SUPABASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
 }
 
 async function supabase(chemin, methode = "GET", corps) {
-  const reponse = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${chemin}`, {
+  const reponse = await fetch(`${urlSupabase()}/rest/v1/${chemin}`, {
     method: methode,
     headers: entetes({ Prefer: "return=minimal" }),
     body: corps ? JSON.stringify(corps) : undefined,
@@ -124,7 +133,7 @@ async function supabase(chemin, methode = "GET", corps) {
 }
 
 async function compter(chemin) {
-  const reponse = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${chemin}`, {
+  const reponse = await fetch(`${urlSupabase()}/rest/v1/${chemin}`, {
     method: "HEAD",
     headers: entetes({ Prefer: "count=exact" }),
   });
