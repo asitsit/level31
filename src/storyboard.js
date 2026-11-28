@@ -4,6 +4,8 @@
 // storyboard.html?theme=prepa n'affiche qu'un niveau (utile pour exporter en PNG).
 
 import { creerPartie, avancer, dessiner, L, H } from "./engine.js";
+import { LEVELS } from "./levels.js";
+import { creerQuiz } from "./quiz.js";
 import { THEMES, PALETTES_PLAGE } from "./themes.js";
 import { dessinerSprite, tailleSprite, infoSprite } from "./sprites.js";
 import { pourPolicePixel } from "./pixel.js";
@@ -112,7 +114,36 @@ async function principal() {
   const filtre = new URLSearchParams(location.search).get("theme");
   const racine = document.querySelector("#planches");
 
-  if (filtre === "choc") {
+  if (filtre === "ecrans") {
+    // Les écrans du déroulé : quiz, réponse, souvenir, portail du bonus, arrivée, victoire
+    const etat = (niveauId, phase, reglages = {}) => {
+      const p = creerPartie(LEVELS, { alea: () => 0.3 });
+      const niveau = LEVELS.find((l) => l.id === niveauId);
+      Object.assign(p, { niveau, theme: THEMES[niveau.theme], entites: [], distance: 300, phase, tPhase: 1.2, temps: 3 }, reglages);
+      return p;
+    };
+    const quiz = (choix) => {
+      const q = creerQuiz(creerPartie(LEVELS, { alea: () => 0.3 }).questions[3]);
+      q.t = 4;
+      if (choix !== undefined) { q.choix = choix; q.retour = 0.7; }
+      return q;
+    };
+    const mariage = LEVELS.find((l) => l.id === "mariage");
+    const vues = [
+      etat(3, "quiz", { quiz: quiz() }),
+      etat(4, "quiz", { quiz: quiz(2) }),
+      etat(4, "souvenir"),
+      etat(5, "portail", { tPhase: 0.7 }),
+      etat("mariage", "arrivee", { distance: mariage.longueur + 2, tPhase: 1.6,
+        entites: [{ x: mariage.longueur + 45, type: "decor", voie: 0.55, sprite: "marie_face" }] }),
+      etat(6, "victoire", { victoire: true, tPhase: 1.3, distance: 4000 }),
+    ];
+    for (let i = 0; i < vues.length; i += 3) {
+      const rangee = document.createElement("section");
+      racine.appendChild(rangee);
+      for (const p of vues.slice(i, i + 3)) dessiner(canvas(rangee), p);
+    }
+  } else if (filtre === "choc") {
     // Séquence d'un choc : juste avant, pendant le recul, quand la course reprend
     const rangee = document.createElement("section");
     racine.appendChild(rangee);

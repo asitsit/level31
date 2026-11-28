@@ -81,7 +81,7 @@ Le but est que le quiz ne coupe pas le rythme.
 | Objet ramassé | +10 |
 | Niveau terminé | +100 |
 | Bonne réponse au quiz | +100 |
-| Bonus vitesse du niveau | +1 par seconde restante sous le temps cible (plafonné à +20) |
+| Bonus sans faute du niveau | +20, moins 5 par obstacle percuté dans le niveau |
 | Vie restante à la fin de la partie | +200 par vie |
 | Bague ramassée (niveau 5, bonus mariage) | +200 |
 | Confettis ramassés dans le mini-niveau mariage | +10 chacun (10 au maximum) |
@@ -124,6 +124,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **Décor** : chambre d'enfant et jardin de pavillon, tons chauds.
 - **À ramasser** : bonbons (bonbons emballés, sucette).
 - **Obstacles** : briques de construction au sol, ballon qui roule (on les saute ou on les esquive).
+- **Bas-côtés** : arbres et tricycles.
 - **Carte souvenir** : "Niveau 1 terminé : doudou récupéré, bonbons engloutis. Les dents s'en souviennent encore."
 - **Questions (pool de 3)** :
   1. Comment s'écrit le nom de la ville où il a grandi ? (confirmé : Montsoult, avec un L et un T)
@@ -136,7 +137,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau 2 : Collège (Marcel Pagnol), le gamer
 - **Décor** : chambre sombre éclairée par un écran, posters pixelisés, console portable générique et manette générique (pas de logo officiel).
 - **À ramasser** : pièces, manettes.
-- **Obstacles** : parent qui crie d'éteindre la console (à esquiver), coupure de connexion (panneau, à sauter).
+- **Obstacles** : parent qui crie d'éteindre la console (à esquiver), coupure de connexion (panneau, à sauter), sac de cours d'où dépassent les devoirs (à sauter).
 - **Carte souvenir** : "Niveau 2 terminé : Game Boy dans le sac, Call of Duty dans la tête. Les devoirs attendront."
 - **Questions (pool de 3)** :
   1. À quel jeu jouait-il le plus au collège ?
@@ -149,7 +150,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau 3 : Classe prépa
 - **Décor** : salle de classe, tableau noir, rangées de tables, piles de copies. Une petite scène de gare en transition.
 - **À ramasser** : bonnes notes (20/20), lunettes.
-- **Obstacles** : les profs (qui interrogent à l'oral, "colle", à esquiver), piles de polycopiés `[PROPOSITION]` (à sauter).
+- **Obstacles** : les profs (qui interrogent à l'oral, "colle", à esquiver), piles de polycopiés et réveils (à sauter).
+- **Décor** : un train de banlieue (inspiré des rames de la ligne H, sans le nommer) passe derrière les fenêtres de la classe.
 - **Carte souvenir** : "Niveau 3 terminé : MPSI puis PSI, un DM de maths à la fois."
 - **Questions (pool de 3)** :
   1. Quelle est sa pire note à un DM de maths ?
@@ -162,7 +164,9 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau 4 : Centrale Lyon
 - **Décor** : campus et soirées étudiantes à Lyon, un lion en pixels (emblème de l'école, dessin original, pas de logo officiel).
 - **À ramasser** : bouteilles de Kronenbourg génériques (sans logo ni nom de marque).
-- **Obstacles** : flaques de vomi au sol.
+- **À ramasser aussi** : gobelets réutilisables génériques.
+- **Obstacles** : flaques de vomi et cônes de chantier (à sauter), fêtards (à esquiver).
+- **Décor** : scène de soirée (DJ, enceintes, faisceaux de lumière, public), lion doré sur un socle.
 - **Personnage** : en teddy bleu marine à manches grises.
 - **Carte souvenir** `[À VALIDER]` : "Niveau 4 terminé : un teddy, une Kronenbourg et deux présidences (BDE et WEI). NAYTO est entré dans la légende."
 - **Questions (pool de 3)** :
@@ -176,8 +180,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 5 : Aujourd'hui, facilitateur
 - **Décor** : salle d'atelier avec grand mur, post-its de toutes les couleurs.
-- **À ramasser** : post-its.
-- **Obstacles** : participants qui bloquent, bras croisés (à esquiver).
+- **À ramasser** : post-its et feutres.
+- **Obstacles** : participants qui bloquent, bras croisés (à esquiver), micro coupé (à sauter).
 - **Carte de début** : affiche "BONUS : BAGUE".
 - **Carte souvenir** : "Niveau 5 terminé : tous les blocages ont fini en post-it."
 - **Questions (pool de 3)** :
@@ -189,7 +193,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 #### Bonus du niveau 5 : la bague (mini-niveau mariage)
 - **Déclencheur** : une bague est posée sur le sol à un endroit précis du niveau 5. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
 - **Transformation** : en touchant la bague, le personnage se transforme en **la mariée** : une femme blonde en robe blanche (sprite à part). Elle remplace le personnage pour toute la durée du bonus.
-- **Mini-niveau** : environ 8 secondes de course en Provence, fin de journée aux tons orangés. Décor : collines du Luberon, village ocre aux volets bleus, mairie provençale avec campanile, rangs de lavande, cyprès et oliviers. À ramasser : confettis et bouteilles de champagne. Attention aux barrières `[À CONFIRMER : font-elles perdre une vie ?]`.
+- **Mini-niveau** : environ 8 secondes de course en Provence, fin de journée aux tons orangés. Décor : collines du Luberon, village ocre aux volets bleus, mairie provençale avec campanile, rangs de lavande, cyprès et oliviers. À ramasser : confettis et bouteilles de champagne (10 objets). Aucun obstacle, aucune vie perdue. Pétales de lavande qui tombent, cigales sur les oliviers ; à l'arrivée, le marié attend devant la mairie et la mariée lance le bouquet.
 - **Arrivée** : la mariée arrive devant une mairie où attend un personnage en **costard vert** (le marié). Petite animation de 2 secondes (cœurs, confettis).
 - **Retour** : la mariée disparaît, le personnage de [PRÉNOM] réapparaît, et le niveau 5 reprend à l'endroit exact où le joueur l'avait quitté.
 - **Points** : +200 pour la bague, +10 par confetti (10 au maximum).
@@ -199,8 +203,9 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 
 ### Niveau 6 : LEVEL 31, la plage (niveau bonus, sans question)
 - **Décor** : plage, cocotiers, coucher de soleil, mer en pixels. Trois sections de décor, une par destination, avec une palette légèrement différente : Philippines, Guadeloupe, La Réunion.
-- **À ramasser** : noix de coco, cocktails.
+- **À ramasser** : noix de coco, cocktails, ti-punch (section Guadeloupe).
 - **Obstacles** : crabes et vagues (à sauter), parasols (à esquiver).
+- **Décor par destination** : jeepney qui longe la plage (Philippines), voiliers (Guadeloupe), Piton de la Fournaise qui fume (La Réunion). Un bandeau annonce chaque changement de destination.
 - **Personnage** : lunettes de soleil, chemise à motifs colorés.
 - **Questions** : aucune.
 - **Carte souvenir** : "Niveau 31 : Philippines, Guadeloupe, La Réunion. Maintenant, le vrai trophée, c'est le bar."
@@ -441,7 +446,7 @@ Chaque étape a un critère de réussite. On ne passe à la suivante que si elle
 - Heure de début, nom et adresse du bar, prénom exact à afficher.
 
 ### Questions encore ouvertes
-- Niveau 5, colle du post-it : quelle est la bonne réponse (méga sticky, super sticky ou juste sticky) ? "Super Sticky" existe aussi comme gamme de produits, la question peut prêter à débat.
+- Niveau 5, colle du post-it : quelle est la bonne réponse (méga sticky, super sticky ou juste sticky) ? "Super Sticky" existe aussi comme gamme de produits, la question peut prêter à débat. **En attendant, la question est écartée du tirage : le niveau 5 n'a qu'une question.**
 - Niveau 5, 3e question : un autre fait vrai sur ton métier (phrase culte, couleur de post-it préférée, outil fétiche, nombre de post-its par atelier).
 - Niveau 4 : d'autres anecdotes de Centrale Lyon pour agrandir le pool (BDE, WEI, soirées, lieux, phrases cultes).
 

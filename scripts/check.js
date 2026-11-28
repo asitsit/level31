@@ -1,12 +1,13 @@
 // Vérifications automatiques (sans navigateur) : `npm run check`.
-// 1. Un robot joue chaque niveau : tous les obstacles doivent être évitables
-//    et tous les objets ramassables avec les voies et les sauts du moteur.
-// 2. Le nettoyage des prénoms de l'API.
-// 3. Le score maximum théorique.
+// 1. Un robot joue toute la partie (6 niveaux, bonus, quiz) : chaque niveau doit être
+//    faisable sans choc, et une partie parfaite doit donner exactement le score maximum.
+// 2. Les règles : choc (vie perdue, recul), retour du bonus, joueur passif.
+// 3. Le nettoyage des prénoms de l'API.
 
 import { LEVELS } from "../src/levels.js";
 import { creerPartie, avancer, score, VOIE } from "../src/engine.js";
-import { scoreMaximum, POINTS, VIES_DEPART } from "../src/scoring.js";
+import { scoreMaximum, VIES_DEPART } from "../src/scoring.js";
+import { infoSprite } from "../src/sprites.js";
 import { nettoyerNom } from "../api/scores.js";
 
 let echecs = 0;
@@ -14,68 +15,113 @@ const verifier = (ok, message) => {
   console.log(`${ok ? "OK  " : "ÉCHEC"} ${message}`);
   if (!ok) echecs++;
 };
+const PAS = 1 / 120;
 
-// ---------- 1. Robot joueur ----------
-// Il se place dans la voie du prochain objet, et saute quand un obstacle ou
-// un objet en l'air arrive dans sa voie (~0,27 s avant, le milieu du saut).
-function jouer(levels) {
-  const partie = creerPartie(levels);
-  const pas = 1 / 120;
-  const traites = new Set();
-  for (let i = 0; i < 120 * 60 * 10 && partie.phase !== "fin"; i++) {
-    const entree = { saut: false, gauche: false, droite: false };
-    if (partie.phase === "intro") entree.saut = true; // ferme la carte de début de niveau
-    if (partie.phase === "course") {
-      const j = partie.joueur;
-      const cible = partie.entites.find((e) => e.type === "objet" && !e.pris && e.x - partie.distance > 10);
-      if (cible && cible.x - partie.distance < 260) {
-        if (cible.voie < j.voie) entree.gauche = true;
-        if (cible.voie > j.voie) entree.droite = true;
-      }
-      const avance = partie.niveau.vitesse * 0.27;
-      for (const e of partie.entites) {
-        const dz = e.x - partie.distance;
-        if (dz < 0 || dz > avance || traites.has(e)) continue;
-        if (Math.abs(j.x - e.voie * VOIE) > VOIE * 0.6) continue;
-        if (e.type === "obstacle" || e.y) {
-          traites.add(e);
-          if (j.auSol) entree.saut = true;
-        }
-      }
-    }
-    avancer(partie, pas, entree);
-  }
-  return partie;
+// ---------- Robot joueur ----------
+
+const estBloquant = (e) => e.type === "obstacle" && (e.bloquant || infoSprite(e.sprite).bloquant);
+
+/** Une voie est dangereuse si un obstacle à esquiver y arrive bientôt. */
+function voieDangereuse(partie, voie, avant = 70) {
+  return partie.entites.some((e) => !e.touche && estBloquant(e) && e.voie === voie
+    && e.x - partie.distance > -12 && e.x - partie.distance < avant);
 }
 
-const partie = jouer(LEVELS);
-const objetsTotal = LEVELS.reduce((n, l) => n + l.motifs.filter((m) => m.type === "objet").length, 0);
-verifier(partie.victoire, `le robot termine les ${LEVELS.length} niveau(x)`);
-verifier(partie.vies === VIES_DEPART, `aucune vie perdue (${partie.vies}/${VIES_DEPART})`);
-verifier(partie.details.objets === objetsTotal * POINTS.objet,
-  `tous les objets ramassés (${partie.details.objets / POINTS.objet}/${objetsTotal})`);
-console.log("     détail :", JSON.stringify(partie.details), "total", score(partie));
+/** Un obstacle (quel qu'il soit) est juste devant, dans cette voie : on attend pour y passer. */
+function voieOccupee(partie, voie) {
+  return partie.entites.some((e) => e.type === "obstacle" && !e.touche && e.voie === voie
+    && e.x - partie.distance > -12 && e.x - partie.distance < 25);
+}
 
-// Un joueur qui ne saute jamais perd des vies mais le jeu ne plante pas.
-const passif = creerPartie(LEVELS);
-for (let i = 0; i < 120 * 60 * 5 && passif.phase !== "fin"; i++) avancer(passif, 1 / 120, {});
-verifier(passif.phase === "fin", `joueur passif : partie finie (victoire=${passif.victoire}, vies=${passif.vies})`);
+function decider(partie) {
+  const entree = { saut: false, gauche: false, droite: false, choix: null };
+  const phase = partie.phase;
+  if (["intro", "souvenir", "victoire"].includes(phase)) entree.saut = true;
+  if (phase === "quiz") {
+    const q = partie.quiz;
+    if (!q.fini && q.retour <= 0) entree.choix = q.questions[q.index].bonne;
+  }
+  if (phase !== "course" || partie.recul > 0) return entree;
 
-// Un choc fait perdre une vie et fait reculer le joueur, puis il repart.
+  const j = partie.joueur;
+  // 1. Choisir la voie : celle du prochain objet, sans foncer dans un obstacle à esquiver
+  const cible = partie.entites.find((e) => e.type === "objet" && !e.pris && e.x - partie.distance > 8);
+  let voulue = cible && cible.x - partie.distance < 300 ? cible.voie : j.voie;
+  if (voieDangereuse(partie, voulue)) voulue = [-1, 0, 1].find((v) => !voieDangereuse(partie, v)) ?? voulue;
+  if (voieDangereuse(partie, j.voie) || voulue !== j.voie) {
+    const pas = Math.sign(voulue - j.voie) || (j.voie === 1 ? -1 : 1);
+    if (!voieDangereuse(partie, j.voie + pas, 30) && !voieOccupee(partie, j.voie + pas)) entree[pas < 0 ? "gauche" : "droite"] = true;
+  }
+  // 2. Sauter quand un obstacle à sauter ou un objet en l'air arrive dans la voie
+  const avance = partie.niveau.vitesse * 0.27;
+  for (const e of partie.entites) {
+    const dz = e.x - partie.distance;
+    if (dz < 0 || dz > avance || e.pris || e.touche) continue;
+    if (Math.abs(j.x - e.voie * VOIE) > VOIE * 0.6) continue;
+    if ((e.type === "obstacle" && !estBloquant(e)) || (e.type === "objet" && e.y)) {
+      if (j.auSol) entree.saut = true;
+    }
+  }
+  return entree;
+}
+
+function jouer({ robot = true, alea = () => 0.42, max = 120 * 60 * 20 } = {}) {
+  const partie = creerPartie(LEVELS, { alea });
+  const journal = { chocsParNiveau: {}, bonusVisite: false, retourDistance: null, bagueDistance: null };
+  for (let i = 0; i < max && partie.phase !== "fin"; i++) {
+    const avant = { phase: partie.phase, vies: partie.vies, niveau: partie.niveau.id };
+    avancer(partie, PAS, robot ? decider(partie) : {});
+    if (partie.vies < avant.vies) journal.chocsParNiveau[avant.niveau] = (journal.chocsParNiveau[avant.niveau] || 0) + 1;
+    if (avant.phase === "course" && partie.phase === "portail") journal.bagueDistance = partie.distance;
+    if (partie.niveau.bonus) journal.bonusVisite = true;
+    if (avant.niveau === "mariage" && partie.niveau.id === 5) journal.retourDistance = partie.distance;
+  }
+  return { partie, journal };
+}
+
+// ---------- 1. Partie parfaite ----------
+
+const { partie, journal } = jouer();
+verifier(partie.phase === "fin" && partie.victoire, "le robot termine les 6 niveaux");
+verifier(Object.keys(journal.chocsParNiveau).length === 0, `aucun choc (${JSON.stringify(journal.chocsParNiveau)})`);
+verifier(journal.bonusVisite, "la bague ouvre le bonus mariage");
+verifier(journal.retourDistance !== null && Math.abs(journal.retourDistance - journal.bagueDistance) < 1,
+  `retour au niveau 5 à l'endroit de la bague (${Math.round(journal.bagueDistance)} -> ${Math.round(journal.retourDistance)})`);
+const max = scoreMaximum(LEVELS);
+console.log("     détail :", JSON.stringify(partie.details));
+verifier(score(partie) === max, `partie parfaite = score maximum théorique (${score(partie)} / ${max})`);
+const duree = partie.temps;
+console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min ${Math.round(duree % 60)} s`
+  + " (il répond tout de suite et passe les cartes au plus vite)");
+
+// ---------- 2. Règles ----------
+
 {
+  // Un choc : -1 vie, recul, puis la course reprend.
   const p = creerPartie(LEVELS);
-  avancer(p, 1 / 120, { saut: true });
+  avancer(p, PAS, { saut: true });
   let i = 0;
-  while (p.vies === VIES_DEPART && i++ < 120 * 30) avancer(p, 1 / 120, {});
+  while (p.vies === VIES_DEPART && i++ < 120 * 30) avancer(p, PAS, {});
   const auChoc = p.distance;
-  for (let k = 0; k < 42; k++) avancer(p, 1 / 120, {});
+  for (let k = 0; k < 42; k++) avancer(p, PAS, {});
   const apresRecul = p.distance;
-  for (let k = 0; k < 120; k++) avancer(p, 1 / 120, {});
+  for (let k = 0; k < 120; k++) avancer(p, PAS, {});
   verifier(p.vies === VIES_DEPART - 1 && apresRecul < auChoc - 30 && p.distance > auChoc,
     `choc : -1 vie, recul de ${Math.round(auChoc - apresRecul)}, puis la course reprend`);
 }
+{
+  // Un joueur qui ne touche à rien : la partie se termine quand même (game over).
+  const { partie: p } = jouer({ robot: false });
+  verifier(p.phase === "fin" && !p.victoire, `joueur passif : game over au niveau ${p.niveau.id}, ${score(p)} pts`);
+}
+{
+  // Le tirage du quiz : 2 questions par niveau (1 au niveau 5 tant que la 2e n'est pas confirmée).
+  const p = creerPartie(LEVELS, { alea: Math.random });
+  const nb = Object.fromEntries(Object.entries(p.questions).map(([id, qs]) => [id, qs.length]));
+  verifier(nb[1] === 2 && nb[4] === 2 && nb[5] === 1 && nb[6] === 0, `questions tirées par niveau : ${JSON.stringify(nb)}`);
+}
 
-// ---------- 2. Prénoms ----------
+// ---------- 3. Prénoms ----------
 verifier(nettoyerNom("  Zoé  ") === "Zoé", "prénom avec accent et espaces autour");
 verifier(nettoyerNom("Jean-Marc") === "Jean-Marc", "prénom avec tiret");
 verifier(nettoyerNom("Anne   Sophie") === "Anne Sophie", "espaces multiples réduits");
@@ -83,12 +129,6 @@ verifier(nettoyerNom("") === null, "prénom vide refusé");
 verifier(nettoyerNom("Abcdefghijklm") === null, "13 caractères refusés");
 verifier(nettoyerNom("<script>") === null, "caractères spéciaux refusés");
 verifier(nettoyerNom(42) === null, "type non texte refusé");
-
-// ---------- 3. Score maximum ----------
-const max = scoreMaximum(LEVELS);
-const attendu = objetsTotal * 10 + LEVELS.length * (100 + 20) + LEVELS.filter((l) => l.questions.length).length * 200 + 600;
-verifier(max === attendu, `score maximum théorique = ${max}`);
-verifier(score(partie) <= max, "la partie du robot ne dépasse pas le plafond");
 
 console.log(echecs ? `\n${echecs} échec(s)` : "\nTout est bon.");
 process.exit(echecs ? 1 : 0);

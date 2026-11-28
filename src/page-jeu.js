@@ -12,10 +12,10 @@ const LIBELLES = {
   objets: "Objets ramassés",
   niveaux: "Niveaux terminés",
   quiz: "Bonnes réponses",
-  vitesse: "Bonus vitesse",
+  vitesse: "Bonus sans faute",
   vies: "Vies restantes",
   bague: "Bague",
-  confettis: "Confettis",
+  confettis: "Bonus mariage",
 };
 
 let derniereFin = null;

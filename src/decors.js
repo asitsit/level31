@@ -3,6 +3,7 @@
 // `decalage` fait glisser légèrement le décor quand le joueur change de voie (parallaxe).
 
 import { rampe, pourPolicePixel } from "./pixel.js";
+import { dessinerSprite } from "./sprites.js";
 
 const L = 360;
 
@@ -127,47 +128,55 @@ const DECORS = {
     ctx.fillStyle = "#2EF2FF"; ctx.fillRect(cx + 56, hz - 38, 3, 2);
   },
 
-  // Niveau 3 : salle de classe, tableau noir couvert de formules
-  prepa(ctx, hz, d) {
+  // Niveau 3 : salle de classe, tableau noir, et le train de banlieue qui passe derrière les fenêtres
+  prepa(ctx, hz, d, p, t) {
     degrade(ctx, 0, hz, ["#E9DFC7", "#E2D5B8"]);
     ctx.fillStyle = "#B89A6E"; ctx.fillRect(0, hz - 30, L, 30); // lambris
     ctx.fillStyle = "#A3865C"; for (let x = 0; x < L; x += 24) ctx.fillRect(x - (d * 0.2) % 24, hz - 30, 2, 30);
-    // Fenêtres
-    for (const x0 of [-20, 316]) {
-      const x = Math.round(x0 - d * 0.15);
-      bloc(ctx, x, 60, 64, 110, "#F4F4FF");
-      ctx.fillStyle = "#8FD0FF"; ctx.fillRect(x + 6, 66, 52, 98);
-      ctx.fillStyle = "#F4F4FF"; ctx.fillRect(x + 30, 66, 4, 98); ctx.fillRect(x + 6, 112, 52, 4);
+    // Fenêtres : dehors, un quai et un train qui passe (même scène vue par les deux fenêtres)
+    const decal = Math.round(d * 0.15);
+    for (const [x0, y0] of [[6, 60], [300, 60]]) {
+      const x = x0 - decal;
+      bloc(ctx, x - 4, y0 - 4, 62, 116, "#F4F4FF");
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y0, 54, 108); ctx.clip();
+      degrade(ctx, y0, y0 + 108, ["#7CC4F2", "#CDEBFF"]);
+      ctx.fillStyle = "#B9C3CF"; ctx.fillRect(x, y0 + 40, 54, 20); // immeubles au loin
+      ctx.fillStyle = "#9AA5B3"; ctx.fillRect(x + 6, y0 + 32, 14, 28); ctx.fillRect(x + 32, y0 + 36, 16, 24);
+      ctx.fillStyle = "#8A8F99"; ctx.fillRect(x, y0 + 92, 54, 4); // voie
+      ctx.fillStyle = "#C9C2B4"; ctx.fillRect(x, y0 + 96, 54, 12); // quai
+      // Le train : position dans le "monde du dehors", partagée par les deux fenêtres
+      train(ctx, ((t * 150) % 1300) - 480 - decal, y0 + 64);
+      ctx.restore();
+      ctx.fillStyle = "#F4F4FF"; ctx.fillRect(x + 25, y0, 4, 108); ctx.fillRect(x, y0 + 52, 54, 4); // croisillons
     }
     // Tableau noir
-    const tx = Math.round(60 - d * 0.1);
-    bloc(ctx, tx - 6, 70, 252, 130, "#8B5A2B");
-    ctx.fillStyle = "#24493A"; ctx.fillRect(tx, 76, 240, 116);
-    ctx.fillStyle = "#2D5A48"; ctx.fillRect(tx, 76, 240, 4);
+    const tx = Math.round(78 - d * 0.1);
+    bloc(ctx, tx - 6, 70, 216, 130, "#8B5A2B");
+    ctx.fillStyle = "#24493A"; ctx.fillRect(tx, 76, 204, 116);
+    ctx.fillStyle = "#2D5A48"; ctx.fillRect(tx, 76, 204, 4);
     ctx.fillStyle = "rgba(244,244,255,.85)";
-    ctx.font = '10px "Press Start 2P", monospace';
+    ctx.font = '9px "Press Start 2P", monospace';
     ctx.textBaseline = "top";
-    ctx.fillText("∫ f(x)dx = F(b)-F(a)", tx + 12, 90);
-    ctx.fillText("e^(iπ) + 1 = 0", tx + 12, 112);
-    ctx.fillText("Δ = b² - 4ac", tx + 12, 134);
-    ctx.fillText("DM pour lundi !", tx + 12, 164);
-    ctx.fillStyle = "#F4F4FF"; ctx.fillRect(tx + 200, 186, 12, 3); // craie
+    ctx.fillText("(a+b)² = a²+2ab+b²", tx + 10, 90);
+    ctx.fillText("lim 1/n = 0", tx + 10, 112);
+    ctx.fillText("b² - 4ac > 0", tx + 10, 134);
+    ctx.fillText("DM pour lundi !", tx + 10, 164);
+    ctx.fillStyle = "#F4F4FF"; ctx.fillRect(tx + 176, 186, 12, 3); // craie
     // Horloge
-    const hx = Math.round(310 - d * 0.1);
+    const hx = Math.round(166 - d * 0.1);
     ctx.fillStyle = "#3A3D48"; ctx.fillRect(hx - 2, 26, 32, 32);
     ctx.fillStyle = "#F4F4FF"; ctx.fillRect(hx, 28, 28, 28);
     ctx.fillStyle = "#15151C"; ctx.fillRect(hx + 13, 32, 2, 11); ctx.fillRect(hx + 13, 41, 9, 2);
   },
 
-  // Niveau 4 : Lyon de nuit, campus, lion en pixels
-  teddy(ctx, hz, d) {
+  // Niveau 4 : Lyon de nuit, scène de soirée étudiante, lion en pixels
+  teddy(ctx, hz, d, p, t) {
     degrade(ctx, 0, hz, ["#070A24", "#151A4A", "#3A2370"]);
     etoiles(ctx, hz);
-    disque(ctx, 300 - d * 0.05, 76, 13, "#F4F0D0");
-    disque(ctx, 307 - d * 0.05, 71, 12, "#10153D"); // croissant de lune
-    // Immeubles
-    const tours = [[-10, 70, 90], [40, 50, 120], [86, 60, 80], [230, 56, 110], [280, 70, 76], [334, 50, 100]];
-    for (const [x0, l, h] of tours) {
+    disque(ctx, 316 - d * 0.05, 64, 11, "#F4F0D0");
+    disque(ctx, 322 - d * 0.05, 60, 10, "#10153D"); // croissant de lune
+    for (const [x0, l, h] of [[-10, 70, 90], [40, 50, 120], [276, 56, 110], [326, 60, 90]]) {
       const x = Math.round(x0 - d * 0.2);
       bloc(ctx, x, hz - h, l, h, "#1E2450");
       for (let y = hz - h + 8; y < hz - 10; y += 12) {
@@ -177,32 +186,47 @@ const DECORS = {
         }
       }
     }
-    // Lion assis sur un socle (dessin original)
-    const lx = Math.round(180 - d * 0.1);
-    bloc(ctx, lx - 44, hz - 26, 88, 26, "#8E8A9E");
-    const or = rampe("#D4A017");
-    const px = (x, y, l, h, c) => { ctx.fillStyle = c; ctx.fillRect(lx + x, hz - 26 - y, l, h); };
-    px(-30, 36, 56, 30, or.b);              // corps
-    px(-30, 36, 56, 4, or.l);
-    px(-30, 12, 56, 6, or.s1);              // ventre dans l'ombre
-    px(-26, 10, 10, 10, or.s1); px(-8, 10, 10, 10, or.b); // pattes arrière
-    px(14, 10, 8, 10, or.s1); px(24, 10, 8, 10, or.b);    // pattes avant
-    px(-40, 30, 12, 4, or.b); px(-44, 36, 8, 8, or.s2);   // queue et touffe
-    const tx = lx + 26, ty = hz - 26 - 58;  // centre de la tête
-    disque(ctx, tx, ty, 22, or.s2);         // crinière (anneau foncé)
-    disque(ctx, tx - 2, ty - 2, 19, or.s1);
-    disque(ctx, tx, ty + 2, 12, or.l);      // visage
-    disque(ctx, tx + 2, ty + 8, 6, or.b);   // museau
-    ctx.fillStyle = "#2B1B10";
-    ctx.fillRect(tx - 6, ty - 2, 4, 4); ctx.fillRect(tx + 6, ty - 2, 4, 4); // yeux
-    ctx.fillRect(tx, ty + 6, 6, 4);         // truffe
-    ctx.fillStyle = or.h; ctx.fillRect(tx - 6, ty - 10, 6, 2);
-    // Guirlande de soirée
-    for (let x = 0; x < L; x += 14) {
-      const y = 40 + Math.round(Math.sin((x + d) / 40) * 6);
-      ctx.fillStyle = ["#FF2E88", "#2EF2FF", "#FFE600", "#7CFF3A"][(x / 14) % 4];
-      ctx.fillRect(x, y, 4, 4);
+    // Scène de soirée : structure, faisceaux, enceintes, platines
+    const sx = Math.round(200 - d * 0.12);
+    const couleurs = ["#FF2E88", "#2EF2FF", "#FFE600", "#7CFF3A"];
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    for (let i = 0; i < 4; i++) {
+      const lx = sx - 54 + i * 36;
+      const balayage = Math.sin(t * 1.5 + i) * 40;
+      ctx.fillStyle = couleurs[i];
+      ctx.beginPath(); ctx.moveTo(lx, 70); ctx.lineTo(lx + balayage - 22, hz); ctx.lineTo(lx + balayage + 22, hz); ctx.closePath(); ctx.fill();
     }
+    ctx.restore();
+    ctx.fillStyle = "#3A3D48"; ctx.fillRect(sx - 70, 64, 140, 6); ctx.fillRect(sx - 70, 64, 6, hz - 64); ctx.fillRect(sx + 64, 64, 6, hz - 64);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = couleurs[i]; ctx.fillRect(sx - 56 + i * 36, 70, 8, 6); }
+    bloc(ctx, sx - 64, hz - 34, 128, 34, "#2B2B33");
+    for (const ex of [sx - 62, sx + 40]) {
+      bloc(ctx, ex, hz - 80, 22, 46, "#15151C");
+      disque(ctx, ex + 11, hz - 66, 7, "#3A3D48"); disque(ctx, ex + 11, hz - 46, 5, "#3A3D48");
+    }
+    bloc(ctx, sx - 26, hz - 54, 52, 20, "#3A3D48");
+    ctx.fillStyle = "#2EF2FF"; ctx.fillRect(sx - 6, hz - 60, 12, 6);
+    ctx.fillStyle = "#15151C"; ctx.fillRect(sx - 6, hz - 74, 12, 14); ctx.fillRect(sx - 4, hz - 80, 8, 6); // DJ
+    // Public en silhouette
+    ctx.fillStyle = "#0B0B2B";
+    for (let x = 0; x < L; x += 10) {
+      const saut = Math.round(Math.abs(Math.sin(t * 4 + x)) * 4);
+      ctx.fillRect(x + 2, hz - 14 - saut, 6, 14 + saut);
+      ctx.fillRect(x + 3, hz - 19 - saut, 4, 4);
+    }
+    // Lion assis sur un socle, à gauche (dessin original)
+    const lx = Math.round(70 - d * 0.1);
+    bloc(ctx, lx - 34, hz - 22, 68, 22, "#8E8A9E");
+    const or = rampe("#D4A017");
+    const px = (x, y, l, h, c) => { ctx.fillStyle = c; ctx.fillRect(lx + x, hz - 22 - y, l, h); };
+    px(-24, 28, 44, 24, or.b); px(-24, 28, 44, 3, or.l);
+    px(-20, 8, 8, 8, or.s1); px(10, 8, 8, 8, or.b);
+    px(-32, 24, 10, 3, or.b); px(-35, 28, 6, 6, or.s2);
+    const tx = lx + 20, ty = hz - 22 - 46;
+    disque(ctx, tx, ty, 17, or.s2); disque(ctx, tx - 2, ty - 2, 14, or.s1);
+    disque(ctx, tx, ty + 2, 9, or.l); disque(ctx, tx + 2, ty + 6, 4, or.b);
+    ctx.fillStyle = "#2B1B10"; ctx.fillRect(tx - 5, ty - 2, 3, 3); ctx.fillRect(tx + 4, ty - 2, 3, 3); ctx.fillRect(tx, ty + 4, 4, 3);
   },
 
   // Niveau 5 : salle d'atelier, mur entier de post-its
@@ -306,27 +330,70 @@ const DECORS = {
     }
   },
 
-  // Niveau 6 : plage au coucher du soleil
-  plage(ctx, hz, d, palette) {
-    const p = palette;
+  // Niveau 6 : plage au coucher du soleil, avec un détail par destination
+  plage(ctx, hz, d, p, t) {
     degrade(ctx, 0, hz - 40, [p.cielHaut, p.ciel]);
-    soleilRetro(ctx, 180 - d * 0.05, hz - 40, 64, "#FFE600", "#FF7A3D", hz - 40);
-    // Îles au loin
+    if (p.variante === "reunion") {
+      // Piton de la Fournaise : volcan, lueur de lave, panache
+      ctx.fillStyle = "#5A3A4A";
+      for (let y = 0; y < 90; y += 2) {
+        const demi = 30 + y * 1.4;
+        ctx.fillRect(Math.round(250 - d * 0.06 - demi), hz - 130 + y, Math.round(demi * 2), 2);
+      }
+      ctx.fillStyle = "#FF7A1A"; ctx.fillRect(Math.round(236 - d * 0.06), hz - 132, 28, 4);
+      ctx.fillStyle = "#FFB04D"; ctx.fillRect(Math.round(244 - d * 0.06), hz - 134, 12, 2);
+      for (let i = 0; i < 6; i++) disque(ctx, 250 - d * 0.06 + i * 9 + Math.sin(t + i) * 3, hz - 146 - i * 12, 8 + i * 2, "rgba(90, 80, 100, .45)");
+    }
+    soleilRetro(ctx, 150 - d * 0.05, hz - 40, 60, "#FFE600", "#FF7A3D", hz - 40);
     ctx.fillStyle = p.iles;
     ctx.fillRect(10 - d * 0.1, hz - 50, 70, 10); ctx.fillRect(24 - d * 0.1, hz - 58, 30, 8);
-    ctx.fillRect(270 - d * 0.1, hz - 48, 90, 8); ctx.fillRect(300 - d * 0.1, hz - 54, 36, 6);
-    // Mer avec reflet du soleil
+    if (p.variante !== "reunion") { ctx.fillRect(270 - d * 0.1, hz - 48, 90, 8); ctx.fillRect(300 - d * 0.1, hz - 54, 36, 6); }
     degrade(ctx, hz - 40, hz, [p.mer, rampe(p.mer).s1]);
     for (let y = hz - 38; y < hz; y += 4) {
       const l = 70 - (hz - y) * 0.6;
       ctx.fillStyle = "rgba(255, 230, 0, .7)";
-      ctx.fillRect(180 - d * 0.05 - l / 2 + ((y * 13) % 10) - 5, y, l, 2);
+      ctx.fillRect(150 - d * 0.05 - l / 2 + ((y * 13) % 10) - 5, y, l, 2);
       ctx.fillStyle = "rgba(255,255,255,.35)";
       ctx.fillRect(((y * 37) % L), y + 2, 14, 1);
+    }
+    if (p.variante === "guadeloupe") {
+      for (const [x0, v] of [[60, 18], [250, 12]]) {
+        const x = Math.round(((x0 + t * v) % 400) - 20 - d * 0.08);
+        const y = hz - 22 + Math.round(Math.sin(t * 2 + x0) * 1.5);
+        ctx.fillStyle = "#F4F4FF"; for (let k = 0; k < 14; k += 2) ctx.fillRect(x + 2, y - 16 + k, 2 + k * 0.6, 2);
+        ctx.fillStyle = "#E53935"; ctx.fillRect(x - 4, y, 18, 4);
+      }
+    }
+    if (p.variante === "philippines") {
+      ctx.fillStyle = "#C9B48A"; ctx.fillRect(0, hz - 6, L, 6);
+      dessinerSprite(ctx, "jeepney", ((t * 45) % 460) - 60 - d * 0.1, hz - 26, 1);
     }
   },
 };
 
-export function dessinerDecor(ctx, theme, horizon, decalage, palette) {
-  (DECORS[theme] || DECORS.enfant)(ctx, horizon, decalage, palette);
+/** Train de banlieue générique : caisse blanche, bandeau anthracite, portes, nez profilé. */
+function train(ctx, x, y) {
+  for (let v = 0; v < 3; v++) {
+    const cx = Math.round(x + v * 124);
+    ctx.fillStyle = "#C9CED6"; ctx.fillRect(cx + 2, y - 2, 118, 2);
+    ctx.fillStyle = "#F2F4F7"; ctx.fillRect(cx, y, 122, 26);
+    ctx.fillStyle = "#3A3F4A"; ctx.fillRect(cx, y + 5, 122, 8);
+    ctx.fillStyle = "#5C6676"; for (let k = cx + 4; k < cx + 118; k += 14) ctx.fillRect(k, y + 6, 10, 6);
+    ctx.fillStyle = "#2B2F38"; ctx.fillRect(cx, y + 20, 122, 6);
+    for (const px of [cx + 26, cx + 84]) {
+      ctx.fillStyle = "#D6DAE0"; ctx.fillRect(px, y + 3, 12, 17);
+      ctx.fillStyle = "#3A3F4A"; ctx.fillRect(px + 5, y + 3, 2, 17);
+    }
+    ctx.fillStyle = "#15151C"; ctx.fillRect(cx + 16, y + 26, 10, 4); ctx.fillRect(cx + 96, y + 26, 10, 4);
+  }
+  const nx = Math.round(x + 3 * 124 - 2);
+  ctx.fillStyle = "#F2F4F7"; for (let k = 0; k < 10; k += 2) ctx.fillRect(nx, y + k, 14 - k, 2);
+  ctx.fillRect(nx, y + 10, 14, 16);
+  ctx.fillStyle = "#2B2F38"; ctx.fillRect(nx, y + 4, 8, 8);
+  ctx.fillStyle = "#FFE9A0"; ctx.fillRect(nx + 8, y + 18, 4, 2);
+  ctx.fillStyle = "#E53935"; ctx.fillRect(Math.round(x) - 2, y + 18, 3, 2);
+}
+
+export function dessinerDecor(ctx, theme, horizon, decalage, palette, temps = 0) {
+  (DECORS[theme] || DECORS.enfant)(ctx, horizon, decalage, palette, temps);
 }

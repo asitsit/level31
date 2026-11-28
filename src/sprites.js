@@ -81,6 +81,7 @@ const PERSOS = {
   prof: { peau: "#EDBB93", cheveux: "#B8B8B8", coiffure: "degarni", lunettes: "#5A5A66", haut: "#8D6E63", col: "#E8E2D0",
     ouvert: true, bas: "#4E4A44", chaussures: "#2B1D14", moustache: "#B8B8B8" },
   participant: { peau: "#D9A27A", cheveux: "#2B1D14", coiffure: "court", haut: "#5C6BC0", bas: "#2D3442", chaussures: "#2B1D14", colere: true },
+  fetard: { peau: "#F2C29B", cheveux: "#C97B3A", coiffure: "pointes", haut: "#FF2E88", bas: "#22252B", chaussures: "#F4F4FF" },
 };
 
 /**
@@ -697,6 +698,8 @@ def("olivier", 30, 30, { nom: "Olivier" }, (p) => {
   for (const [x, y, rx, ry] of [[8, 12, 7, 5], [21, 11, 7, 5], [15, 7, 8, 5], [14, 14, 6, 4]]) p.boule(x, y, rx, ry, "#8FA37A");
   [[6, 10], [11, 6], [18, 5], [23, 9], [9, 14], [20, 13], [15, 10]].forEach(([x, y]) => p.set(x, y, "#C9D6B8"));
   [[4, 13], [26, 12], [12, 16], [22, 15]].forEach(([x, y]) => p.set(x, y, "#3E5A3A")); // olives
+  // Deux cigales posées sur le tronc
+  for (const [x, y] of [[12, 19], [18, 17]]) { p.set(x, y, "#5A4632"); p.set(x, y + 1, "#5A4632"); p.set(x + 1, y, "#D8E6EE"); }
   p.contour();
 });
 
@@ -715,6 +718,133 @@ def("cocotier", 30, 44, { nom: "Cocotier" }, (p) => {
     p.ligne(15, 10, x1, y1 + 1, rampe(f).s1);
   }
   p.boule(13, 11, 2, 2, "#7A4B2A"); p.boule(17, 11, 2, 2, "#7A4B2A");
+  p.contour();
+});
+
+
+// ---------- Ajouts : objets ----------
+
+def("ecocup", 14, 18, { echelle: 0.8, nom: "Gobelet" }, (p) => {
+  p.cylindre(2, 4, 10, 13, "#F2C230");
+  p.rect(2, 4, 10, 3, "#FBF6E6"); // mousse
+  p.rect(3, 3, 8, 1, "#FFFFFF");
+  for (let y = 8; y < 17; y++) { p.set(2, y, "#FBE9A6"); p.set(11, y, "#C9962A"); }
+  p.rect(4, 10, 6, 4, "#FF2E88"); // sérigraphie générique
+  p.contour();
+});
+
+function feutre(couleur) {
+  return (p) => {
+    p.cylindre(3, 1, 4, 7, couleur);          // capuchon
+    p.rect(2, 2, 1, 4, rampe(couleur).s1);    // agrafe
+    p.cylindre(3, 8, 4, 15, "#F4F4FF");       // corps
+    p.rect(3, 13, 4, 3, couleur);             // bague de couleur
+    p.cylindre(4, 23, 2, 2, "#B0B6BF");
+    p.contour();
+  };
+}
+def("feutre_rouge", 10, 26, { echelle: 0.8, nom: "Feutre" }, feutre("#E53935"));
+def("feutre_bleu", 10, 26, { echelle: 0.8, nom: "Feutre" }, feutre("#2C6BD6"));
+def("feutre_vert", 10, 26, { echelle: 0.8, nom: "Feutre" }, feutre("#2E9E4F"));
+
+def("tipunch", 16, 18, { echelle: 0.8, nom: "Ti-punch" }, (p) => {
+  p.boite(3, 5, 10, 11, "#E6F2FA", { reflet: false });
+  p.rect(4, 9, 8, 6, "#E0A04A");
+  p.rect(4, 9, 8, 1, "#F2C27A");
+  p.boule(9, 11, 2.5, 2, "#7CC242"); // citron vert
+  p.set(4, 6, "#FFFFFF"); p.set(4, 7, "#FFFFFF");
+  p.rect(3, 15, 10, 1, "#C9D6E0");
+  p.ligne(11, 1, 9, 9, "#2E9E4F"); // touillette
+  p.contour();
+});
+
+def("bouquet", 16, 20, { echelle: 0.8, nom: "Bouquet" }, (p) => {
+  for (let i = 0; i < 4; i++) p.ligne(7 + i, 10, 6 + i * 1.5, 18, "#4A8A3A");
+  p.rect(5, 12, 7, 2, "#FF7AB6"); // ruban
+  for (const [x, y, c] of [[4, 6, "#FBFBFF"], [8, 4, "#FF7AB6"], [12, 6, "#FBFBFF"], [6, 9, "#FFC0DA"], [10, 9, "#FBFBFF"], [8, 7, "#E2A9F3"]]) p.boule(x, y, 2.5, 2.5, c);
+  p.contour();
+});
+
+// ---------- Ajouts : obstacles ----------
+
+def("sac", 20, 24, { echelle: 0.9, nom: "Sac de cours" }, (p) => {
+  p.boite(5, 0, 10, 4, "#F4F1E8", { reflet: false }); // copies qui dépassent
+  p.boite(7, 1, 8, 3, "#FBFBFF", { reflet: false });
+  p.boule(10, 8, 7, 5, "#2C6BD6");
+  p.boite(3, 8, 14, 14, "#2C6BD6");
+  p.boite(5, 13, 10, 7, "#1F4FA8", { reflet: false }); // poche avant
+  p.rect(5, 13, 10, 1, "#FFE600"); // fermeture
+  p.cylindre(1, 9, 2, 10, "#1F3A7A"); p.cylindre(17, 9, 2, 10, "#1F3A7A"); // bretelles
+  p.contour();
+});
+
+def("reveil", 20, 22, { echelle: 0.9, nom: "Réveil" }, (p) => {
+  p.boule(5, 4, 3.5, 3, "#F5C518"); p.boule(15, 4, 3.5, 3, "#F5C518");
+  p.ligne(8, 1, 12, 1, "#3A3D48");
+  p.boule(10, 12, 8, 8, "#E53935");
+  p.boule(10, 12, 5.5, 5.5, "#FBFBFF", { reflet: false, plat: 0.7 });
+  p.rect(10, 8, 1, 5, "#15151C"); p.rect(10, 12, 4, 1, "#15151C");
+  p.ligne(4, 19, 2, 21, "#3A3D48"); p.ligne(16, 19, 18, 21, "#3A3D48");
+  p.contour();
+  // Traits de sonnerie
+  for (const [x, y] of [[0, 2], [19, 2], [0, 8], [19, 8]]) p.set(x, y, "#FFE600");
+});
+
+def("cone", 18, 22, { echelle: 0.9, nom: "Cône" }, (p) => {
+  p.poly([[7, 1], [11, 1], [15, 19], [3, 19]], "#FF7A1A");
+  const r = rampe("#FF7A1A");
+  for (let y = 2; y < 19; y++) for (let x = 0; x < 18; x++) {
+    if (!p.get(x, y)) continue;
+    const t = (x - (7 - (y / 18) * 4)) / (4 + (y / 18) * 8);
+    p.set(x, y, t < 0.3 ? r.l : t < 0.7 ? r.b : r.s1);
+  }
+  p.recolorer((x, y) => (y >= 6 && y <= 8) || (y >= 12 && y <= 14), "#FF7A1A", "#F4F4FF");
+  p.boite(1, 19, 16, 2, "#E2601A", { reflet: false });
+  p.contour();
+});
+
+def("fetard", 20, 40, { echelle: 1.05, nom: "Fêtard", bloquant: true }, (p) => {
+  bulle(p, 3, 1, 14, 8, () => {
+    p.rect(10, 3, 1, 4, "#3A3D48"); p.rect(8, 6, 2, 2, "#3A3D48"); p.rect(11, 3, 2, 1, "#3A3D48"); // note de musique
+  });
+  personnage(p, PERSOS.fetard, "face", "brasLeves", 12);
+  p.contour();
+});
+
+def("micro", 18, 26, { echelle: 0.9, nom: "Micro coupé" }, (p) => {
+  p.cylindre(8, 10, 2, 13, "#5A606B");
+  p.boite(4, 23, 10, 2, "#3A3D48", { reflet: false });
+  p.boule(9, 6, 4, 5, "#2B2E38");
+  for (let y = 2; y < 10; y += 2) p.rect(6, y, 6, 1, "#5A606B"); // grille
+  p.contour();
+  p.ligne(2, 1, 16, 12, "#E53935"); p.ligne(2, 2, 15, 12, "#C62828");
+});
+
+// ---------- Ajouts : décor ----------
+
+def("tricycle", 28, 24, { nom: "Tricycle" }, (p) => {
+  const roue = (cx, cy, r) => {
+    p.boule(cx, cy, r, r, "#2B2B33", { reflet: false });
+    p.boule(cx, cy, r - 2, r - 2, "#B0B6BF", { plat: 0.5 });
+    p.set(cx, cy, "#5A606B");
+  };
+  roue(22, 17, 4.5); roue(15, 18, 4);
+  p.ligne(8, 9, 20, 15, "#E53935"); p.ligne(8, 10, 20, 16, "#C62828"); // cadre
+  p.ligne(8, 4, 8, 13, "#E53935");
+  p.rect(5, 3, 6, 2, "#3A3D48"); // guidon
+  p.boite(16, 10, 6, 3, "#2B2B33", { reflet: false }); // selle
+  roue(8, 16, 6.5);
+  p.contour();
+});
+
+def("jeepney", 42, 24, { nom: "Jeepney" }, (p) => {
+  p.boite(3, 6, 36, 12, "#E53935");
+  p.rect(3, 12, 36, 2, "#FFE600"); p.rect(3, 14, 36, 1, "#2C6BD6");
+  for (let x = 8; x < 34; x += 6) p.rect(x, 8, 4, 3, "#2B3A4A"); // vitres
+  p.boite(1, 3, 40, 3, "#C9CED6", { reflet: false }); // galerie de toit
+  p.boite(36, 9, 5, 8, "#DCE1E8"); // calandre chrome
+  p.rect(2, 9, 2, 6, "#FFE9A0");
+  for (const x of [10, 31]) { p.boule(x, 19, 3.5, 3.5, "#2B2B33", { reflet: false }); p.set(x, 19, "#B0B6BF"); }
   p.contour();
 });
 
