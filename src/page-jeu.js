@@ -1,9 +1,9 @@
-// Orchestration des écrans : titre, infos, jeu, fin, classement, pied de page.
+// Page du mini game : démarrage, partie plein écran, fin de partie, classement.
 
 import { CONFIG } from "../config.js";
 import { LEVELS } from "./levels.js";
 import { lancerJeu, score } from "./engine.js";
-import { telechargerIcs } from "./ics.js";
+import { remplirConfig, sceneDiscrete } from "./commun.js";
 import { chargerClassement, envoyerScore, scoreEnAttente } from "./leaderboard.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -19,25 +19,6 @@ const LIBELLES = {
 };
 
 let derniereFin = null;
-
-// ---------- Infos pratiques ----------
-
-function remplirInfos() {
-  for (const el of document.querySelectorAll("[data-config]")) {
-    el.textContent = CONFIG[el.dataset.config];
-  }
-  $("#btn-maps").href = CONFIG.BAR_MAPS_URL;
-  $("#btn-ics").addEventListener("click", telechargerIcs);
-  $("#btn-oui").href = lienWhatsApp(`Je viens à LEVEL 31 le ${CONFIG.DATE_TEXTE.toLowerCase()} !`);
-  $("#btn-non").href = lienWhatsApp("Je ne pourrai pas venir à LEVEL 31, désolé !");
-}
-
-/** Lien wa.me : message pré-rempli. Lien de groupe : ouvert tel quel. */
-function lienWhatsApp(message) {
-  const url = CONFIG.WHATSAPP_URL;
-  if (!/wa\.me|api\.whatsapp\.com/.test(url)) return url;
-  return `${url}${url.includes("?") ? "&" : "?"}text=${encodeURIComponent(message)}`;
-}
 
 // ---------- Jeu ----------
 
@@ -73,7 +54,10 @@ function finDePartie(partie) {
       })
   );
   $("#form-message").textContent = "";
-  $("#btn-enregistrer").disabled = false;
+  const bouton = $("#btn-enregistrer");
+  bouton.disabled = false;
+  bouton.textContent = "Enregistrer mon score";
+  $("#depart").hidden = true;
   const fin = $("#fin");
   fin.hidden = false;
   fin.scrollIntoView({ block: "start" });
@@ -136,6 +120,7 @@ async function rafraichirClassement() {
 function compteARebours() {
   const cible = Date.parse(CONFIG.CLOTURE_ISO);
   const el = $("#compte-rebours");
+  let id = null;
   const maj = () => {
     const reste = cible - Date.now();
     if (reste <= 0) {
@@ -148,13 +133,14 @@ function compteARebours() {
     const m = Math.floor((reste % 3600000) / 60000);
     el.textContent = j > 0 ? `${j} j ${h} h ${m} min` : `${h} h ${m} min`;
   };
-  const id = setInterval(maj, 30000);
   maj();
+  id = setInterval(maj, 30000);
 }
 
 // ---------- Démarrage ----------
 
-remplirInfos();
+remplirConfig();
+sceneDiscrete();
 $("#btn-start").addEventListener("click", demarrer);
 $("#btn-rejouer").addEventListener("click", demarrer);
 $("#form-score").addEventListener("submit", enregistrer);

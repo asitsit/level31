@@ -10,72 +10,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/page-accueil.js"></script>
 </head>
-<body>
-  <main>
-    <!-- 1. Écran titre -->
-    <section id="titre" class="ecran ecran-titre">
-      <p class="surtitre">Insert coin</p>
-      <h1 class="logo">LEVEL<span>31</span></h1>
-      <p class="prenom" data-config="PRENOM"></p>
-      <button id="btn-start" class="btn btn-start" type="button">PRESS START</button>
-      <a class="lien-discret" href="#infos">Voir les infos de la soirée</a>
-    </section>
+<body class="page-accueil">
+  <canvas id="scene" class="scene" aria-hidden="true"></canvas>
 
-    <!-- 2. Infos pratiques : toujours visibles, jamais derrière le jeu -->
-    <section id="infos" class="ecran carte">
-      <h2>La soirée</h2>
-      <dl class="infos">
-        <div><dt>Date</dt><dd data-config="DATE_TEXTE"></dd></div>
-        <div><dt>Heure</dt><dd data-config="HEURE"></dd></div>
-        <div><dt>Lieu</dt><dd><span data-config="BAR_NOM"></span><br><span data-config="BAR_ADRESSE"></span></dd></div>
-      </dl>
-      <div class="boutons">
-        <a id="btn-maps" class="btn" target="_blank" rel="noopener">Itinéraire</a>
-        <button id="btn-ics" class="btn btn-secondaire" type="button">Ajouter au calendrier</button>
-      </div>
-    </section>
-
-    <!-- 4. Écran de fin (caché tant qu'aucune partie n'est finie) -->
-    <section id="fin" class="ecran carte" hidden>
-      <h2 id="fin-titre">GAME OVER</h2>
-      <p class="score-total"><span id="fin-score">0</span> pts</p>
-      <table class="detail-score" id="fin-detail"></table>
-      <form id="form-score" class="form-score" novalidate>
-        <label for="champ-nom">Ton prénom</label>
-        <input id="champ-nom" name="nom" type="text" maxlength="12" autocomplete="given-name" required>
-        <p class="aide">Ton prénom et ton score sont visibles dans le classement.</p>
-        <p id="form-message" class="message" role="status"></p>
-        <div class="boutons">
-          <button id="btn-enregistrer" class="btn" type="submit">Enregistrer mon score</button>
-          <button id="btn-rejouer" class="btn btn-secondaire" type="button">Rejouer</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 5. Classement -->
-    <section id="classement" class="ecran carte">
-      <h2>High scores</h2>
-      <p class="cloture">Clôture dans <span id="compte-rebours">...</span></p>
-      <ol id="top10" class="top10"><li class="vide">Chargement...</li></ol>
-      <p class="lot"><span class="etoile">★</span> <span data-config="LOT"></span></p>
-    </section>
+  <main class="accueil">
+    <p class="surtitre">Insert coin</p>
+    <h1 class="logo">LEVEL<span>31</span></h1>
+    <p class="prenom" data-config="PRENOM"></p>
+    <p class="date" data-config="DATE_TEXTE"></p>
+    <nav class="menu">
+      <a class="btn btn-gros" href="infos.html">Infos de la soirée</a>
+      <a class="btn btn-gros btn-rose" href="jeu.html">Mini game</a>
+    </nav>
   </main>
-
-  <!-- 6. Pied de page -->
-  <footer class="pied">
-    <p>Tu viens ?</p>
-    <div class="boutons">
-      <a id="btn-oui" class="btn" target="_blank" rel="noopener">Je viens</a>
-      <a id="btn-non" class="btn btn-secondaire" target="_blank" rel="noopener">Je ne viens pas</a>
-    </div>
-  </footer>
-
-  <!-- 3. Le jeu, en plein écran au clic sur START -->
-  <div id="jeu" class="jeu" hidden>
-    <canvas id="canvas" aria-label="Jeu LEVEL 31 : touche l'écran pour sauter"></canvas>
-    <button id="btn-quitter" class="btn-quitter" type="button" aria-label="Quitter la partie">✕</button>
-  </div>
 </body>
 </html>

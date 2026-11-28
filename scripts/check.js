@@ -1,11 +1,11 @@
 // Vérifications automatiques (sans navigateur) : `npm run check`.
 // 1. Un robot joue chaque niveau : tous les obstacles doivent être évitables
-//    et tous les objets ramassables avec les sauts du moteur.
+//    et tous les objets ramassables avec les voies et les sauts du moteur.
 // 2. Le nettoyage des prénoms de l'API.
 // 3. Le score maximum théorique.
 
 import { LEVELS } from "../src/levels.js";
-import { creerPartie, avancer, score } from "../src/engine.js";
+import { creerPartie, avancer, score, VOIE } from "../src/engine.js";
 import { scoreMaximum, POINTS, VIES_DEPART } from "../src/scoring.js";
 import { nettoyerNom } from "../api/scores.js";
 
@@ -16,34 +16,33 @@ const verifier = (ok, message) => {
 };
 
 // ---------- 1. Robot joueur ----------
-// Il anticipe le prochain motif : saute ~0,28 s avant un obstacle ou un objet en
-// hauteur, et maintient le saut pour les objets hauts (y >= 80).
+// Il se place dans la voie du prochain objet, et saute quand un obstacle ou
+// un objet en l'air arrive dans sa voie (~0,27 s avant, le milieu du saut).
 function jouer(levels) {
   const partie = creerPartie(levels);
   const pas = 1 / 120;
-  let maintenir = 0;
   const traites = new Set();
   for (let i = 0; i < 120 * 60 * 10 && partie.phase !== "fin"; i++) {
-    let impulsion = false;
+    const entree = { saut: false, gauche: false, droite: false };
     if (partie.phase === "course") {
-      const avance = partie.niveau.vitesse * 0.28;
+      const j = partie.joueur;
+      const cible = partie.entites.find((e) => e.type === "objet" && !e.pris && e.x - partie.distance > 10);
+      if (cible && cible.x - partie.distance < 260) {
+        if (cible.voie < j.voie) entree.gauche = true;
+        if (cible.voie > j.voie) entree.droite = true;
+      }
+      const avance = partie.niveau.vitesse * 0.27;
       for (const e of partie.entites) {
-        const ecart = e.x - partie.distance;
-        if (ecart < 0 || traites.has(e)) continue;
-        const enHauteur = e.type === "obstacle" || (e.y || 0) >= 40;
-        if (!enHauteur) continue;
-        if (ecart <= avance) {
+        const dz = e.x - partie.distance;
+        if (dz < 0 || dz > avance || traites.has(e)) continue;
+        if (Math.abs(j.x - e.voie * VOIE) > VOIE * 0.6) continue;
+        if (e.type === "obstacle" || e.y) {
           traites.add(e);
-          if (partie.joueur.auSol) {
-            impulsion = true;
-            maintenir = (e.y || 0) >= 80 ? 0.3 : 0;
-          }
+          if (j.auSol) entree.saut = true;
         }
-        break;
       }
     }
-    avancer(partie, pas, { appuye: impulsion || maintenir > 0, impulsion });
-    maintenir = Math.max(0, maintenir - pas);
+    avancer(partie, pas, entree);
   }
   return partie;
 }
@@ -58,7 +57,7 @@ console.log("     détail :", JSON.stringify(partie.details), "total", score(par
 
 // Un joueur qui ne saute jamais perd des vies mais le jeu ne plante pas.
 const passif = creerPartie(LEVELS);
-for (let i = 0; i < 120 * 60 * 5 && passif.phase !== "fin"; i++) avancer(passif, 1 / 120, { appuye: false, impulsion: false });
+for (let i = 0; i < 120 * 60 * 5 && passif.phase !== "fin"; i++) avancer(passif, 1 / 120, {});
 verifier(passif.phase === "fin", `joueur passif : partie finie (victoire=${passif.victoire}, vies=${passif.vies})`);
 
 // ---------- 2. Prénoms ----------

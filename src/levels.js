@@ -1,10 +1,11 @@
 // Données des niveaux. Pour changer le contenu du jeu, on ne touche que ce fichier.
 //
-// Repères pour placer les motifs (moteur actuel) :
-// - un objet à y: 0 se ramasse en courant, y: 50 avec un saut simple,
-//   y: 100 en maintenant le saut ;
-// - un saut simple couvre environ 85 px au sol à 150 px/s :
-//   garder au moins 250 px entre deux obstacles au niveau 1.
+// Motifs : { x, type, voie, y }
+// - x    : distance sur la piste où se trouve le motif (triés par x croissant) ;
+// - voie : -1 gauche, 0 milieu, 1 droite ;
+// - y    : objets seulement, 0 au sol (se ramasse en courant), 1 en l'air (il faut sauter).
+// Tous les obstacles se sautent ou s'évitent en changeant de voie.
+// Au niveau 1, garder au moins 150 de x entre deux obstacles d'une même voie.
 //
 // Étape 2 : seul le niveau 1 est rempli. Les niveaux 2 à 6 et le bonus
 // mariage arrivent à l'étape 3.
@@ -15,34 +16,48 @@ export const LEVELS = [
     nom: "0 à 5 ans",
     sousTitre: "Val d'Oise",
     personnage: "enfant",
-    palette: { ciel: "#FFB46B", cielHaut: "#FF7A59", sol: "#4CAF50", terre: "#8D5524", accent: "#FFE600" },
+    palette: {
+      ciel: "#FFB46B", cielHaut: "#FF7A59", accent: "#FFE600",
+      sol: "#4CAF50", solFonce: "#43A047", route: "#C9A27A", routeFonce: "#BC9670",
+    },
+    decorLateral: { sprite: "arbre", periode: 90, echelle: 3.2 },
     vitesse: 150,
     longueur: 3750,
     tempsCible: 25,
     objet: { nom: "doudou", sprite: "doudou" },
     obstacle: { nom: "lego", sprite: "lego" },
     motifs: [
-      { x: 450, type: "objet", y: 0 },
-      { x: 520, type: "objet", y: 0 },
-      { x: 590, type: "objet", y: 0 },
-      { x: 800, type: "obstacle" },
-      { x: 1100, type: "obstacle" },
-      { x: 1100, type: "objet", y: 50 },
-      { x: 1350, type: "objet", y: 0 },
-      { x: 1420, type: "objet", y: 0 },
-      { x: 1600, type: "obstacle" },
-      { x: 1850, type: "obstacle" },
-      { x: 2050, type: "objet", y: 0 },
-      { x: 2120, type: "objet", y: 0 },
-      { x: 2190, type: "objet", y: 0 },
-      { x: 2400, type: "obstacle" },
-      { x: 2400, type: "objet", y: 50 },
-      { x: 2650, type: "objet", y: 100 },
-      { x: 2900, type: "obstacle" },
-      { x: 3150, type: "objet", y: 0 },
-      { x: 3220, type: "objet", y: 0 },
-      { x: 3400, type: "obstacle" },
-      { x: 3400, type: "objet", y: 50 },
+      { x: 450, type: "objet", voie: 0, y: 0 },
+      { x: 520, type: "objet", voie: 0, y: 0 },
+      { x: 590, type: "objet", voie: 0, y: 0 },
+      { x: 750, type: "obstacle", voie: 0 },
+      { x: 900, type: "objet", voie: -1, y: 0 },
+      { x: 960, type: "objet", voie: -1, y: 0 },
+      { x: 1020, type: "objet", voie: -1, y: 0 },
+      { x: 1150, type: "obstacle", voie: -1 },
+      { x: 1150, type: "obstacle", voie: 0 },
+      { x: 1300, type: "objet", voie: 1, y: 0 },
+      { x: 1360, type: "objet", voie: 1, y: 0 },
+      { x: 1550, type: "obstacle", voie: 1 },
+      { x: 1550, type: "objet", voie: 1, y: 1 },
+      { x: 1750, type: "objet", voie: 0, y: 0 },
+      { x: 1810, type: "objet", voie: 0, y: 0 },
+      { x: 2000, type: "obstacle", voie: 0 },
+      { x: 2000, type: "obstacle", voie: 1 },
+      { x: 2150, type: "objet", voie: -1, y: 0 },
+      { x: 2210, type: "objet", voie: -1, y: 0 },
+      { x: 2270, type: "objet", voie: -1, y: 0 },
+      { x: 2450, type: "obstacle", voie: -1 },
+      { x: 2450, type: "objet", voie: -1, y: 1 },
+      { x: 2650, type: "obstacle", voie: 0 },
+      { x: 2800, type: "objet", voie: 1, y: 0 },
+      { x: 2860, type: "objet", voie: 1, y: 0 },
+      { x: 3050, type: "obstacle", voie: 0 },
+      { x: 3050, type: "obstacle", voie: 1 },
+      { x: 3200, type: "obstacle", voie: -1 },
+      { x: 3200, type: "objet", voie: -1, y: 1 },
+      { x: 3400, type: "objet", voie: 0, y: 0 },
+      { x: 3460, type: "objet", voie: 0, y: 0 },
     ],
     bonus: null,
     carteSouvenir: "Niveau 1 terminé : doudou récupéré, bonbons engloutis. Les dents s'en souviennent encore.",

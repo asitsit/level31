@@ -11,7 +11,7 @@ Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans
 
 | Sujet | Décision |
 |---|---|
-| Type de jeu | Hybride : runner à un bouton + question bonus à la fin de chaque niveau |
+| Type de jeu | Hybride : runner en fausse 3D sur 3 voies (on court vers le fond de l'écran) + question bonus à la fin de chaque niveau |
 | Niveaux | 6 |
 | Plateforme | Mobile d'abord (portrait), fonctionne aussi sur ordinateur |
 | Hébergement | Vercel (site + fonctions serveur) |
@@ -19,7 +19,8 @@ Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans
 | Saisie | Prénom uniquement |
 | Lot | Trophée imprimé en 3D pour le meilleur score |
 | Clôture | Mardi 15 décembre 2026 à 18h00 (heure de Paris) |
-| Direction artistique | Arcade rétro : fond `#0B0B2B`, rose `#FF2E88`, cyan `#2EF2FF`, jaune `#FFE600`, texte `#F4F4FF`, polices Press Start 2P et VT323 |
+| Pages | Accueil sans scroll avec 2 boutons (Infos de la soirée, Mini game), une page Infos, une page Jeu |
+| Direction artistique | Arcade rétro avec une touche de 3D (soleil rétro, sol quadrillé en perspective, logo en relief, boutons qui s'enfoncent) : fond `#0B0B2B`, rose `#FF2E88`, cyan `#2EF2FF`, jaune `#FFE600`, texte `#F4F4FF`, polices Press Start 2P et VT323 |
 
 ## 2. Informations de la soirée (à remplir)
 
@@ -36,25 +37,27 @@ WHATSAPP_URL= "[LIEN WHATSAPP]"
 CLOTURE_ISO = "2026-12-15T18:00:00+01:00"
 ```
 
-## 3. Structure de la page
+## 3. Structure du site
 
-Une seule page, en scroll vertical.
+Trois pages, sans framework.
 
-1. **Écran titre** : "LEVEL 31", ton prénom, bouton `PRESS START`.
-2. **Bloc infos**, visible sans jouer : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur).
-3. **Le jeu** en plein écran au clic sur START.
-4. **Écran de fin** : score détaillé, saisie du prénom, bouton "Enregistrer mon score".
-5. **Classement** : top 10, avec le temps restant avant la clôture et la description du lot.
-6. **Pied de page** : bouton "Je viens / Je ne viens pas" qui ouvre WhatsApp.
+1. **Accueil** (`index.html`) : un seul écran, sans scroll. "LEVEL 31", prénom, date, décor rétro en perspective, et 2 gros boutons :
+   - **Infos de la soirée** : ouvre la page Infos ;
+   - **Mini game** : ouvre la page Jeu.
+2. **Infos** (`infos.html`) : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur), boutons "Je viens / Je ne viens pas" qui ouvrent WhatsApp, lien vers le jeu.
+3. **Jeu** (`jeu.html`) : règles en 3 lignes et bouton `PRESS START`, le jeu en plein écran, l'écran de fin (score détaillé, saisie du prénom, bouton "Enregistrer mon score"), puis le classement (top 10, temps restant avant la clôture, description du lot).
 
-Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu.
+Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu (elles sont à un tap depuis l'accueil).
 
 ## 4. Le jeu
 
 ### 4.1 Mécanique de base
 
-- Runner à un bouton. Le personnage avance seul vers la droite, un tap (ou la barre espace, ou un clic) fait sauter. Maintenir le tap plus longtemps fait sauter un peu plus haut.
-- Zone de jeu logique de 360 par 640 pixels, mise à l'échelle pour remplir l'écran en gardant les proportions. Rendu en `<canvas>`.
+- Runner en fausse 3D, vu de derrière : le personnage court seul vers le fond de l'écran, sur une route à 3 voies (gauche, milieu, droite).
+- Commandes : glisser à gauche ou à droite pour changer de voie, toucher (ou glisser vers le haut) pour sauter. Au clavier : flèches gauche et droite (ou A et D), espace ou flèche haut pour sauter.
+- Chaque obstacle s'évite en changeant de voie ou en sautant par-dessus. Les objets sont au sol (on les ramasse en passant dans leur voie) ou en l'air (il faut sauter dans leur voie).
+- Rendu en `<canvas>` 2D avec une projection en perspective (pas de librairie 3D) : horizon, route à bandes, ombres au sol, objets qui grossissent en approchant, apparition en fondu au loin.
+- Zone de jeu logique de 360 par 640 pixels, mise à l'échelle pour remplir l'écran en gardant les proportions.
 - Vitesse de défilement constante par niveau, légèrement croissante d'un niveau à l'autre.
 - Chaque niveau dure environ 25 secondes de jeu, calculées par la distance à parcourir (pas par un chrono qui continue pendant la question).
 - 3 vies pour toute la partie. Toucher un obstacle retire une vie, donne 1,5 seconde d'invincibilité (clignotement) et continue. À 0 vie, la partie s'arrête, le score est conservé.
@@ -217,10 +220,11 @@ export const LEVELS = [
     tempsCible: 25,               // secondes, pour le bonus vitesse
     objet: { nom: "doudou", sprite: "doudou" },
     obstacle: { nom: "lego", sprite: "lego" },
-    motifs: [                     // positions fixes, triées par x
-      { x: 400,  type: "objet",    y: 0 },
-      { x: 650,  type: "obstacle" },
-      { x: 900,  type: "objet",    y: 60 }
+    decorLateral: { sprite: "arbre", periode: 90, echelle: 3.2 }, // décor sur les bas-côtés
+    motifs: [                     // positions fixes sur la piste, triées par x
+      { x: 400,  type: "objet",    voie: 0,  y: 0 },   // voie : -1, 0, 1 ; y : 0 au sol, 1 en l'air
+      { x: 650,  type: "obstacle", voie: -1 },
+      { x: 900,  type: "objet",    voie: 1,  y: 1 }
     ],
     bonus: null,                  // niveau 5 : { declencheur: { x: 1800 }, niveauId: "mariage", points: 200 }
     carteSouvenir: "[à rédiger]",
@@ -253,11 +257,17 @@ level31/
   .env.example
   .gitignore
   config.js
-  index.html
+  index.html           // accueil
+  infos.html
+  jeu.html
   style.css
   src/
-    main.js            // orchestration des écrans
-    engine.js          // boucle de jeu, physique, collisions
+    page-accueil.js    // accueil
+    page-infos.js      // page Infos (itinéraire, calendrier, WhatsApp)
+    page-jeu.js        // page Jeu : partie, fin, classement
+    commun.js          // utilitaires partagés par les pages
+    scene.js           // décor de fond (soleil, sol en perspective)
+    engine.js          // boucle de jeu, projection 3D, physique, collisions
     levels.js          // données des 6 niveaux
     quiz.js            // affichage et logique des questions
     scoring.js         // calcul du score et du maximum théorique
@@ -269,6 +279,8 @@ level31/
     scores.js          // GET top 10, POST score
   supabase/
     schema.sql
+  scripts/
+    check.js           // tests sans navigateur : npm run check
 ```
 
 ### 6.3 Schéma Supabase (`supabase/schema.sql`)

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B2B">
+  <title>LEVEL 31 : infos de la soirée</title>
+  <meta name="description" content="Date, heure et lieu de la soirée LEVEL 31.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/page-infos.js"></script>
+</head>
+<body class="page-interne">
+  <canvas id="scene" class="scene" aria-hidden="true"></canvas>
+
+  <header class="entete">
+    <a class="retour" href="index.html">&lt; Accueil</a>
+    <p class="entete-titre">LEVEL 31</p>
+  </header>
+
+  <main>
+    <section class="carte">
+      <h1>La soirée</h1>
+      <dl class="infos">
+        <div><dt>Date</dt><dd data-config="DATE_TEXTE"></dd></div>
+        <div><dt>Heure</dt><dd data-config="HEURE"></dd></div>
+        <div><dt>Lieu</dt><dd><span data-config="BAR_NOM"></span><br><span data-config="BAR_ADRESSE"></span></dd></div>
+      </dl>
+      <div class="boutons">
+        <a id="btn-maps" class="btn" target="_blank" rel="noopener">Itinéraire</a>
+        <button id="btn-ics" class="btn btn-cyan" type="button">Ajouter au calendrier</button>
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>Tu viens ?</h2>
+      <div class="boutons">
+        <a id="btn-oui" class="btn" target="_blank" rel="noopener">Je viens</a>
+        <a id="btn-non" class="btn btn-cyan" target="_blank" rel="noopener">Je ne viens pas</a>
+      </div>
+    </section>
+
+    <a class="btn btn-gros btn-rose btn-plein" href="jeu.html">Jouer au mini game</a>
+  </main>
+</body>
+</html>
