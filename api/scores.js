@@ -25,7 +25,9 @@ export default async function handler(req, res) {
     return envoyer(res, 405, { error: "Méthode non autorisée." });
   } catch (err) {
     console.error(err);
-    return envoyer(res, 502, { error: "Classement indisponible pour le moment." });
+    // Seul le code HTTP de Supabase est exposé (aide au diagnostic), jamais le message.
+    const code = err.statut ? ` (code ${err.statut})` : " (réseau)";
+    return envoyer(res, 502, { error: `Classement indisponible pour le moment${code}.` });
   }
 }
 
@@ -117,6 +119,12 @@ function entetes(extra = {}) {
   return base;
 }
 
+function erreurSupabase(message, statut) {
+  const err = new Error(`Supabase ${message}`);
+  err.statut = statut;
+  return err;
+}
+
 /** Tolère une URL collée avec un "/" final ou "/rest/v1". */
 function urlSupabase() {
   return process.env.SUPABASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
@@ -128,7 +136,7 @@ async function supabase(chemin, methode = "GET", corps) {
     headers: entetes({ Prefer: "return=minimal" }),
     body: corps ? JSON.stringify(corps) : undefined,
   });
-  if (!reponse.ok) throw new Error(`Supabase ${methode} ${reponse.status} : ${await reponse.text()}`);
+  if (!reponse.ok) throw erreurSupabase(`${methode} ${reponse.status} : ${await reponse.text()}`, reponse.status);
   return methode === "GET" ? reponse.json() : null;
 }
 
@@ -137,7 +145,7 @@ async function compter(chemin) {
     method: "HEAD",
     headers: entetes({ Prefer: "count=exact" }),
   });
-  if (!reponse.ok) throw new Error(`Supabase HEAD ${reponse.status}`);
+  if (!reponse.ok) throw erreurSupabase(`HEAD ${reponse.status}`, reponse.status);
   const plage = reponse.headers.get("content-range") || "*/0"; // ex. "0-4/5" ou "*/0"
   return Number(plage.split("/")[1]) || 0;
 }
