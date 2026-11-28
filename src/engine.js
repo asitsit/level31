@@ -36,6 +36,10 @@ const INVINCIBLE = 1.5;
 const DUREE_INTRO_MAX = 8;         // la carte de début de niveau se ferme seule
 const DUREE_FIN_NIVEAU = 2.5;
 const EPAISSEUR = 7;               // profondeur de collision des objets et obstacles
+const RECUL_DUREE = 0.35;          // après un choc : le personnage est repoussé...
+const RECUL_VITESSE = 260;         // ... d'environ 45 en arrière (vitesse qui décroît)
+const RECUL_SAUT = 150;            // petit sursaut pendant le recul
+const SECOUSSE = 0.25;             // légère secousse de l'écran (2 px)
 
 export const themeDe = (niveau) => THEMES[niveau.theme];
 
@@ -52,6 +56,8 @@ export function creerPartie(levels) {
     pause: false,
     temps: 0,
     joueur: { voie: 0, x: 0, y: 0, vy: 0, auSol: true, invincible: 0 },
+    recul: 0,
+    secousse: 0,
     tampon: 0,
     textes: [],
     banniere: { t: 0 },
@@ -96,13 +102,20 @@ export function avancer(partie, dt, entree) {
     return;
   }
 
-  partie.tampon = entree.saut ? TAMPON_SAUT : Math.max(0, partie.tampon - dt);
   const j = partie.joueur;
-  if (entree.gauche) j.voie = Math.max(-1, j.voie - 1);
-  if (entree.droite) j.voie = Math.min(1, j.voie + 1);
-
-  const vitesse = partie.phase === "course" ? partie.niveau.vitesse : partie.niveau.vitesse * 0.5;
-  partie.distance += vitesse * dt;
+  partie.secousse = Math.max(0, partie.secousse - dt);
+  if (partie.recul > 0) {
+    // Recul après un choc : les commandes ne répondent pas, on glisse en arrière.
+    partie.distance -= RECUL_VITESSE * (partie.recul / RECUL_DUREE) * dt;
+    partie.recul = Math.max(0, partie.recul - dt);
+    partie.tampon = 0;
+  } else {
+    partie.tampon = entree.saut ? TAMPON_SAUT : Math.max(0, partie.tampon - dt);
+    if (entree.gauche) j.voie = Math.max(-1, j.voie - 1);
+    if (entree.droite) j.voie = Math.min(1, j.voie + 1);
+    const vitesse = partie.phase === "course" ? partie.niveau.vitesse : partie.niveau.vitesse * 0.5;
+    partie.distance += vitesse * dt;
+  }
 
   bougerJoueur(partie, dt);
   partie.banniere.t -= dt;
@@ -171,15 +184,21 @@ function collisions(partie) {
       if (j.y < haut && j.y + hJoueur > bas + 4) {
         e.pris = true;
         partie.details.objets += POINTS.objet;
-        partie.textes.push({ texte: `+${POINTS.objet}`, x: e.voie * VOIE, y: haut + 6, z: e.x, t: 0.6 });
+        partie.textes.push({ texte: `+${POINTS.objet}`, x: e.voie * VOIE, y: haut + 6, z: e.x, t: 0.6, couleur: "#FFE600" });
       }
     } else {
       const bloquant = infoSprite(e.sprite).bloquant;
       if ((bloquant || j.y < t.h - 3) && j.invincible <= 0) {
         e.touche = true;
+        e.toucheA = partie.temps;
         partie.vies--;
         j.invincible = INVINCIBLE;
-        vibrer(60);
+        partie.recul = RECUL_DUREE;
+        partie.secousse = SECOUSSE;
+        j.vy = Math.max(j.vy, RECUL_SAUT);
+        j.auSol = false;
+        partie.textes.push({ texte: "-1 VIE", x: e.voie * VOIE, y: t.h + 8, z: e.x, t: 0.6, couleur: "#FF2E88" });
+        vibrer(80);
       }
     }
   }
@@ -220,6 +239,8 @@ function projeter(x, y, dz, camX) {
 export function dessiner(ctx, partie) {
   const theme = partie.theme;
   const camX = partie.joueur.x * 0.5; // la caméra suit le joueur à moitié : effet de profondeur
+  ctx.save();
+  if (partie.secousse > 0) ctx.translate(Math.round(Math.sin(partie.temps * 70) * 2), 0);
   dessinerDecor(ctx, theme.decor, HORIZON, camX, theme.palette);
   dessinerSol(ctx, partie, camX);
 
@@ -238,8 +259,9 @@ export function dessiner(ctx, partie) {
 
   for (const t of partie.textes) {
     const p = projeter(t.x, t.y + (0.6 - t.t) * 30, t.z - partie.distance, camX);
-    if (p) texte(ctx, t.texte, p.x, p.y, 8, "#FFE600", "center");
+    if (p) texte(ctx, t.texte, p.x, p.y, 8, t.couleur, "center");
   }
+  ctx.restore();
   dessinerHud(ctx, partie);
   if (partie.phase === "intro") dessinerCarteIntro(ctx, partie.niveau, partie.temps);
 }
@@ -308,6 +330,12 @@ function dessinerEntite(ctx, partie, e, dz, camX) {
     const flottement = Math.sin(partie.temps * 4 + e.x) * 2;
     ombre(ctx, x, dz, camX, largeur * 0.8, 0.2);
     spriteMonde(ctx, e.sprite, x, hauteurObjet(e) + flottement, dz, camX);
+  } else if (e.touche) {
+    const t = partie.temps - e.toucheA;
+    if (t < 0.6) {
+      ctx.globalAlpha *= 1 - t / 0.6;
+      spriteMonde(ctx, e.sprite, x + (e.voie >= 0 ? 1 : -1) * t * 60, t * 40, dz, camX);
+    }
   } else {
     ombre(ctx, x, dz, camX, largeur * 1.1);
     spriteMonde(ctx, e.sprite, x, 0, dz, camX);
@@ -329,7 +357,8 @@ function ajouterDecorLateral(ctx, partie, camX, elements) {
       dessin: () => {
         ctx.save();
         ctx.globalAlpha = opacite(dz);
-        spriteMonde(ctx, decor.sprite, x, 0, dz, camX, decor.echelle);
+        const sprite = decor.sprites ? decor.sprites[((i % decor.sprites.length) + decor.sprites.length) % decor.sprites.length] : decor.sprite;
+        spriteMonde(ctx, sprite, x, 0, dz, camX, decor.echelle);
         ctx.restore();
       },
     });

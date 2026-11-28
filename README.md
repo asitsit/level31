@@ -60,7 +60,7 @@ Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu (e
 - Zone de jeu logique de 360 par 640 pixels, mise à l'échelle pour remplir l'écran en gardant les proportions.
 - Vitesse de défilement constante par niveau, légèrement croissante d'un niveau à l'autre.
 - Chaque niveau dure environ 25 secondes de jeu, calculées par la distance à parcourir (pas par un chrono qui continue pendant la question).
-- 3 vies pour toute la partie. Toucher un obstacle retire une vie, donne 1,5 seconde d'invincibilité (clignotement) et continue. À 0 vie, la partie s'arrête, le score est conservé.
+- 3 vies pour toute la partie. Toucher un obstacle retire une vie : le personnage est repoussé un peu en arrière (environ 0,35 s, commandes inactives, petit sursaut et légère secousse), l'obstacle s'efface, puis la course reprend avec 1,5 seconde d'invincibilité (personnage semi-transparent). À 0 vie, la partie s'arrête, le score est conservé.
 - Les objets à ramasser donnent 10 points chacun.
 - Les obstacles et les objets sont placés par des **motifs fixes** définis dans les données du niveau (pas d'aléatoire). Cela rend le score maximum calculable, utile pour la validation côté serveur.
 
@@ -106,14 +106,14 @@ Aucun fait sur ta vie n'est inventé : tout ce qui n'est pas confirmé est marqu
 
 ### 5.0 Chronologie et personnage
 
-Un seul personnage en pixels, mais son look change à chaque niveau. Le look est une **hypothèse** construite à partir de tes photos (à valider : voir section 11).
+Un seul personnage en pixels, mais son look change à chaque niveau. Il porte des lunettes à partir du collège (visibles de face, et de dos par les branches). Le look est une **hypothèse** construite à partir de tes photos (à valider : voir section 11).
 
 | Niveau | Période | Look du personnage (sprite) |
 |---|---|---|
 | 1 | 0 à 5 ans | Petit garçon, casquette noire, t-shirt vert fluo, pose biceps au saut |
 | 2 | Collège | Ado, lunettes fines, cheveux bruns, t-shirt jaune et bleu marine |
 | 3 | Classe prépa | Lunettes fines métalliques, cheveux en bataille, veste sombre |
-| 4 | Centrale Lyon | Teddy bleu marine à manches grises, t-shirt orange, cheveux en pointes |
+| 4 | Centrale Lyon | Lunettes, teddy bleu marine à manches grises, t-shirt orange, cheveux en pointes |
 | 5 | Aujourd'hui | Lunettes en écaille, barbe taillée, blazer gris, chemise blanche, micro-casque |
 | 6 | Level 31 | Lunettes de soleil, chemise à motifs colorés, bouc |
 | Bonus mariage | Niveau 5 | La mariée (blonde, robe blanche), puis le marié en costard vert devant la mairie |
@@ -189,11 +189,11 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 #### Bonus du niveau 5 : la bague (mini-niveau mariage)
 - **Déclencheur** : une bague est posée sur le sol à un endroit précis du niveau 5. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
 - **Transformation** : en touchant la bague, le personnage se transforme en **la mariée** : une femme blonde en robe blanche (sprite à part). Elle remplace le personnage pour toute la durée du bonus.
-- **Mini-niveau** : environ 8 secondes de course automatique à Avignon, grand soleil. Décor : platanes, remparts et pont en pixels (dessin original), confettis `[PROPOSITION]`. À ramasser : confettis et bouteilles de champagne. Attention aux barrières `[À CONFIRMER : font-elles perdre une vie ?]`.
+- **Mini-niveau** : environ 8 secondes de course en Provence, fin de journée aux tons orangés. Décor : collines du Luberon, village ocre aux volets bleus, mairie provençale avec campanile, rangs de lavande, cyprès et oliviers. À ramasser : confettis et bouteilles de champagne. Attention aux barrières `[À CONFIRMER : font-elles perdre une vie ?]`.
 - **Arrivée** : la mariée arrive devant une mairie où attend un personnage en **costard vert** (le marié). Petite animation de 2 secondes (cœurs, confettis).
 - **Retour** : la mariée disparaît, le personnage de [PRÉNOM] réapparaît, et le niveau 5 reprend à l'endroit exact où le joueur l'avait quitté.
 - **Points** : +200 pour la bague, +10 par confetti (10 au maximum).
-- **Mini-carte** : "Bonus débloqué : la bague. Mariage à Avignon, costard vert, grand soleil."
+- **Mini-carte** : "Bonus débloqué : la bague. Mariage en Provence, costard vert, grand soleil."
 - **Pour l'implémentation** : le mini-niveau est un niveau de plus dans `levels.js`, marqué `bonus: true`, avec un point d'entrée dans le niveau 5. Il utilise le sprite `mariee`, et la scène finale utilise les sprites `mairie` et `marie` (costard vert). Le moteur doit sauvegarder la position du niveau 5 à l'entrée du bonus et la restaurer à la sortie.
 - **Limite connue** : la mariée est dessinée à partir de ta description (blonde, robe blanche). Aucune photo n'est utilisée.
 

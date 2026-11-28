@@ -45,10 +45,11 @@ export const THEMES = {
     bonus: { sprite: "bague", texte: "BONUS : BAGUE" },
   },
   mariage: {
-    titre: "BONUS MARIAGE", lieu: "Avignon",
+    titre: "BONUS MARIAGE", lieu: "Provence",
     personnage: "mariee", decor: "mariage",
-    palette: { ciel: "#CDEBFF", accent: "#FFE600", sol: "#7CB342", solFonce: "#72A73C", route: "#D8C29A", routeFonce: "#CDB68D" },
-    decorLateral: { sprite: "platane", periode: 85, echelle: 2.6 },
+    // Champs de lavande en rangs sur les bas-côtés, chemin de terre ocre
+    palette: { ciel: "#FFC46B", accent: "#FF8A1E", sol: "#9B7BD4", solFonce: "#6F9A4A", route: "#E2A45E", routeFonce: "#D89A54" },
+    decorLateral: { sprites: ["cypres", "olivier"], periode: 70, echelle: 2.6 },
     objets: ["confetti", "champagne"],
     obstacles: ["barriere"],
   },

@@ -66,7 +66,7 @@ const PERSOS = {
     haut: "#FFD400", manches: "#1F2A5A", bande: "#1F2A5A", bas: "#3B5BA5", chaussures: "#E8E8E8" },
   prepa: { nom: "Le préparationnaire", peau: "#F2C29B", cheveux: "#4A2F1C", coiffure: "bataille", lunettes: "#A8AEB8",
     haut: "#2E3340", col: "#C9CED6", ouvert: true, bas: "#3A4A6B", chaussures: "#4A3426" },
-  teddy: { nom: "NAYTO", peau: "#F2C29B", cheveux: "#4A2F1C", coiffure: "pointes",
+  teddy: { nom: "NAYTO", peau: "#F2C29B", cheveux: "#4A2F1C", coiffure: "pointes", lunettes: "#3A3A44",
     haut: "#1C2A5C", manches: "#A7ADB8", col: "#FF8A1E", ouvert: true, bas: "#22252B", chaussures: "#F4F4FF" },
   facilitateur: { nom: "Le facilitateur", peau: "#EDBB93", cheveux: "#3B2618", coiffure: "court", lunettes: "#8B5A2B",
     epaisses: true, barbe: "#3B2618", casque: true, haut: "#7A7F88", col: "#F4F4FF", ouvert: true, bas: "#2D3442", chaussures: "#3B2A20" },
@@ -204,6 +204,12 @@ function teteDos(p, o, Y) {
   oreilles(p, o, Y);
   p.boule(9, Y(5.5), 4.6, 4.6, o.coiffure === "degarni" ? o.peau : o.cheveux);
   coiffure(p, o, Y, false);
+  // Branches de lunettes visibles au-dessus des oreilles
+  if (o.lunettes || o.solaires) {
+    const c = o.solaires ? "#15151C" : rampe(o.lunettes).s2;
+    p.set(4, Y(5), c); p.set(5, Y(5), c);
+    p.set(13, Y(5), c); p.set(12, Y(5), c);
+  }
   if (o.casque) casque(p, Y);
 }
 
@@ -662,6 +668,35 @@ def("paperboard", 20, 36, { nom: "Paperboard" }, (p) => {
   p.rect(2, 1, 16, 2, "#5A606B");
   p.ligne(4, 6, 12, 6, "#2C4BD6"); p.ligne(4, 9, 14, 9, "#E53935"); p.ligne(4, 12, 9, 12, "#2C4BD6");
   p.boite(12, 12, 4, 4, "#FFE14D", { reflet: false }); p.boite(5, 15, 4, 4, "#FF7AB6", { reflet: false });
+  p.contour();
+});
+
+def("cypres", 14, 46, { nom: "Cyprès" }, (p) => {
+  p.cylindre(6, 40, 2, 5, "#6D4C41");
+  const c = "#2F5D3A";
+  for (let y = 2; y < 41; y++) {
+    const demi = Math.min(5, 1 + Math.sin((y / 41) * Math.PI) * 4.5);
+    for (let x = Math.round(7 - demi); x < Math.round(7 + demi); x++) {
+      const t = (x - (7 - demi)) / (2 * demi);
+      const r = (x * 3 + y * 5) % 7 === 0 ? 0.15 : 0; // texture du feuillage
+      const k = rampe(c);
+      p.set(x, y, t + r < 0.3 ? k.l : t < 0.65 ? k.b : t < 0.85 ? k.s1 : k.s2);
+    }
+  }
+  p.contour();
+});
+
+def("olivier", 30, 30, { nom: "Olivier" }, (p) => {
+  // Tronc noueux et tordu
+  const tronc = "#8A7A68";
+  p.ligne(14, 29, 13, 22, tronc); p.ligne(15, 29, 14, 22, tronc); p.ligne(16, 29, 16, 23, rampe(tronc).s1);
+  p.ligne(13, 22, 9, 15, tronc); p.ligne(14, 22, 10, 15, tronc);
+  p.ligne(15, 22, 20, 14, tronc); p.ligne(16, 22, 21, 15, rampe(tronc).s1);
+  p.set(14, 25, rampe(tronc).s2); p.set(15, 27, rampe(tronc).l);
+  // Feuillage argenté
+  for (const [x, y, rx, ry] of [[8, 12, 7, 5], [21, 11, 7, 5], [15, 7, 8, 5], [14, 14, 6, 4]]) p.boule(x, y, rx, ry, "#8FA37A");
+  [[6, 10], [11, 6], [18, 5], [23, 9], [9, 14], [20, 13], [15, 10]].forEach(([x, y]) => p.set(x, y, "#C9D6B8"));
+  [[4, 13], [26, 12], [12, 16], [22, 15]].forEach(([x, y]) => p.set(x, y, "#3E5A3A")); // olives
   p.contour();
 });
 

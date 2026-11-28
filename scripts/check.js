@@ -61,6 +61,20 @@ const passif = creerPartie(LEVELS);
 for (let i = 0; i < 120 * 60 * 5 && passif.phase !== "fin"; i++) avancer(passif, 1 / 120, {});
 verifier(passif.phase === "fin", `joueur passif : partie finie (victoire=${passif.victoire}, vies=${passif.vies})`);
 
+// Un choc fait perdre une vie et fait reculer le joueur, puis il repart.
+{
+  const p = creerPartie(LEVELS);
+  avancer(p, 1 / 120, { saut: true });
+  let i = 0;
+  while (p.vies === VIES_DEPART && i++ < 120 * 30) avancer(p, 1 / 120, {});
+  const auChoc = p.distance;
+  for (let k = 0; k < 42; k++) avancer(p, 1 / 120, {});
+  const apresRecul = p.distance;
+  for (let k = 0; k < 120; k++) avancer(p, 1 / 120, {});
+  verifier(p.vies === VIES_DEPART - 1 && apresRecul < auChoc - 30 && p.distance > auChoc,
+    `choc : -1 vie, recul de ${Math.round(auChoc - apresRecul)}, puis la course reprend`);
+}
+
 // ---------- 2. Prénoms ----------
 verifier(nettoyerNom("  Zoé  ") === "Zoé", "prénom avec accent et espaces autour");
 verifier(nettoyerNom("Jean-Marc") === "Jean-Marc", "prénom avec tiret");

@@ -233,39 +233,77 @@ const DECORS = {
     ctx.fillStyle = "#E53935"; ctx.fillRect(mx + 160, 200, 60, 2); ctx.fillRect(mx + 216, 196, 4, 10);
   },
 
-  // Bonus : Avignon en plein soleil, remparts, pont, mairie
+  // Bonus : mariage en Provence, fin de journée orangée, village ocre et mairie
   mariage(ctx, hz, d) {
-    degrade(ctx, 0, hz, ["#2F8FE0", "#6FC1F5", "#CDEBFF"]);
-    ctx.fillStyle = "#FFF6B0"; ctx.fillRect(56 - d * 0.05, 40, 36, 36);
-    ctx.fillStyle = "#FFE600"; ctx.fillRect(60 - d * 0.05, 44, 28, 28);
-    nuage(ctx, 230 - d * 0.1, 60, 0.8);
-    // Fleuve et pont à arches (à gauche)
-    ctx.fillStyle = "#3F8FCF"; ctx.fillRect(0, hz - 12, L, 12);
-    const px0 = Math.round(-20 - d * 0.18);
-    bloc(ctx, px0, hz - 48, 120, 12, "#D9BC8C");
-    for (let i = 0; i < 4; i++) {
-      bloc(ctx, px0 + i * 32, hz - 36, 10, 36, "#CDB07F");
-      ctx.fillStyle = "#3F8FCF"; ctx.fillRect(px0 + i * 32 + 10, hz - 30, 22, 30);
+    degrade(ctx, 0, hz, ["#E8673A", "#FF9A4A", "#FFC46B", "#FFE0A3"]);
+    soleilRetro(ctx, 286 - d * 0.04, hz - 70, 30, "#FFF1B0", "#FFD36B", hz);
+    // Collines du Luberon
+    ctx.fillStyle = "#B4677A";
+    for (let x = 0; x < L; x += 2) {
+      const y = hz - 70 + Math.round(Math.sin((x + d * 0.05) / 46) * 10 + Math.sin((x + d * 0.05) / 17) * 3);
+      ctx.fillRect(x, y, 2, hz - y);
     }
-    // Remparts crénelés
-    const rx = Math.round(100 - d * 0.18);
-    bloc(ctx, rx, hz - 46, 300, 46, "#E2C796");
-    for (let x = rx; x < rx + 300; x += 12) { ctx.fillStyle = "#E2C796"; ctx.fillRect(x, hz - 54, 7, 8); ctx.fillStyle = "#B8996A"; ctx.fillRect(x + 5, hz - 54, 2, 8); }
-    for (const tx of [rx + 10, rx + 240]) bloc(ctx, tx, hz - 76, 36, 76, "#D7B983");
-    // Mairie (arrivée du bonus)
-    const mx = Math.round(180 - d * 0.1);
-    bloc(ctx, mx - 56, hz - 92, 112, 92, "#F1E2C0");
-    ctx.fillStyle = "#B9974E"; ctx.fillRect(mx - 62, hz - 96, 124, 6);
-    for (let i = 0; i < 5; i++) bloc(ctx, mx - 48 + i * 22, hz - 70, 8, 70, "#FBF3DE");
-    bloc(ctx, mx - 12, hz - 40, 24, 40, "#5A3A22");
-    ctx.fillStyle = "#F4F4FF"; ctx.fillRect(mx - 10, hz - 118, 20, 20); // horloge
-    ctx.fillStyle = "#3A3D48"; ctx.fillRect(mx - 1, hz - 114, 2, 8); ctx.fillRect(mx - 1, hz - 108, 6, 2);
-    ctx.fillStyle = "#6B6F7A"; ctx.fillRect(mx + 30, hz - 140, 2, 44);
-    ctx.fillStyle = "#1F4FB0"; ctx.fillRect(mx + 32, hz - 140, 8, 14);
-    ctx.fillStyle = "#F4F4FF"; ctx.fillRect(mx + 40, hz - 140, 8, 14);
-    ctx.fillStyle = "#E53935"; ctx.fillRect(mx + 48, hz - 140, 8, 14);
-    ctx.font = '7px "Press Start 2P", monospace';
-    ctx.fillStyle = "#5A3A22"; ctx.textAlign = "center"; ctx.fillText("MAIRIE", mx, hz - 86); ctx.textAlign = "left";
+    ctx.fillStyle = "#9A5A72";
+    for (let x = 0; x < L; x += 2) {
+      const y = hz - 48 + Math.round(Math.sin((x - d * 0.08) / 30 + 1) * 7);
+      ctx.fillRect(x, y, 2, hz - y);
+    }
+    // Village : maisons ocre, toits en tuiles, volets bleus
+    const ocres = ["#E9A55B", "#F0BC74", "#D98B4A", "#F2C98A"];
+    for (let i = -1; i < 9; i++) {
+      const x = Math.round(i * 44 - d * 0.16);
+      if (x > 110 && x < 214) continue; // place laissée à la mairie
+      const h = 30 + ((i * 13) % 3) * 8;
+      bloc(ctx, x, hz - h, 40, h, ocres[(i + 8) % ocres.length]);
+      ctx.fillStyle = "#B5502E"; ctx.fillRect(x - 2, hz - h - 4, 44, 4);
+      ctx.fillStyle = "#D2693E"; for (let k = 0; k < 44; k += 4) ctx.fillRect(x - 2 + k, hz - h - 4, 2, 2);
+      for (const fx of [x + 6, x + 24]) {
+        ctx.fillStyle = "#4A8FC2"; ctx.fillRect(fx, hz - h + 8, 3, 9); ctx.fillRect(fx + 9, hz - h + 8, 3, 9);
+        ctx.fillStyle = "#3B2A20"; ctx.fillRect(fx + 3, hz - h + 8, 6, 9);
+      }
+    }
+    // Cyprès en silhouette
+    for (const cx0 of [20, 104, 236, 330]) {
+      const cx = Math.round(cx0 - d * 0.18);
+      ctx.fillStyle = "#3E5A34";
+      for (let y = 0; y < 46; y += 2) {
+        const demi = Math.max(2, Math.round(Math.sin((y / 46) * Math.PI) * 6));
+        ctx.fillRect(cx - demi, hz - 50 + y, demi * 2, 2);
+      }
+    }
+    // Mairie provençale : façade ocre, volets bleus, campanile en fer forgé
+    const mx = Math.round(162 - d * 0.1);
+    bloc(ctx, mx - 50, hz - 84, 100, 84, "#F0C27E");
+    ctx.fillStyle = "#C9823F"; ctx.fillRect(mx - 54, hz - 88, 108, 6);
+    for (let i = 0; i < 4; i++) {
+      const fx = mx - 40 + i * 22;
+      ctx.fillStyle = "#4A8FC2"; ctx.fillRect(fx, hz - 72, 4, 16); ctx.fillRect(fx + 12, hz - 72, 4, 16);
+      ctx.fillStyle = "#2B3A4A"; ctx.fillRect(fx + 4, hz - 72, 8, 16);
+    }
+    bloc(ctx, mx - 12, hz - 36, 24, 36, "#6B3E22");
+    ctx.fillStyle = "#E2D2B0"; ctx.fillRect(mx - 20, hz - 4, 40, 4); // marches
+    // Fronton, horloge et campanile
+    ctx.fillStyle = "#F4D59A";
+    for (let k = 0; k < 6; k++) ctx.fillRect(mx - 24 + k * 4, hz - 98 - k * 2, 48 - k * 8, 2);
+    ctx.fillStyle = "#FBF3DE"; ctx.fillRect(mx - 7, hz - 104, 14, 14);
+    ctx.fillStyle = "#3A3D48"; ctx.fillRect(mx - 1, hz - 101, 2, 6); ctx.fillRect(mx - 1, hz - 97, 5, 2);
+    ctx.fillStyle = "#2B2B33";
+    ctx.fillRect(mx - 9, hz - 120, 2, 14); ctx.fillRect(mx + 7, hz - 120, 2, 14);
+    for (let k = 0; k < 5; k++) ctx.fillRect(mx - 9 + k * 2, hz - 122 - k * 2, 18 - k * 4, 2);
+    ctx.fillRect(mx - 1, hz - 134, 2, 4);
+    ctx.fillStyle = "#D4A017"; ctx.fillRect(mx - 3, hz - 116, 6, 6); // cloche
+    ctx.fillStyle = "#6B6F7A"; ctx.fillRect(mx + 34, hz - 120, 2, 36);
+    ctx.fillStyle = "#1F4FB0"; ctx.fillRect(mx + 36, hz - 120, 7, 12);
+    ctx.fillStyle = "#F4F4FF"; ctx.fillRect(mx + 43, hz - 120, 7, 12);
+    ctx.fillStyle = "#E53935"; ctx.fillRect(mx + 50, hz - 120, 7, 12);
+    ctx.font = '6px "Press Start 2P", monospace';
+    ctx.fillStyle = "#6B3E22"; ctx.textAlign = "center"; ctx.fillText("MAIRIE", mx, hz - 82); ctx.textAlign = "left";
+    // Guirlande de mariage entre les maisons
+    for (let x = 0; x < L; x += 10) {
+      const y = 60 + Math.round(Math.abs(Math.sin((x + d * 0.3) / 60)) * 16);
+      ctx.fillStyle = ["#FFFFFF", "#FF7AB6", "#FFE600"][(x / 10) % 3];
+      ctx.fillRect(x, y, 4, 4);
+    }
   },
 
   // Niveau 6 : plage au coucher du soleil

@@ -104,7 +104,7 @@ function planche(ctx, cle) {
 
   texte(ctx, "DÉCOR", 12, y, 7, "#2EF2FF");
   y += 14;
-  grille(ctx, [t.decorLateral.sprite], y, { taille: 2.5, colonnes: 4 });
+  grille(ctx, t.decorLateral.sprites || [t.decorLateral.sprite], y, { taille: 2.5, colonnes: 4 });
 }
 
 async function principal() {
@@ -112,7 +112,27 @@ async function principal() {
   const filtre = new URLSearchParams(location.search).get("theme");
   const racine = document.querySelector("#planches");
 
-  if (filtre === "destinations") {
+  if (filtre === "choc") {
+    // Séquence d'un choc : juste avant, pendant le recul, quand la course reprend
+    const rangee = document.createElement("section");
+    racine.appendChild(rangee);
+    for (const apres of [-0.08, 0.15, 0.7]) {
+      const niveau = { id: 2, theme: "college", vitesse: 150, longueur: 99999, tempsCible: 99, questions: [],
+        motifs: [{ x: 160, type: "obstacle", voie: 0, sprite: "parent" }, { x: 300, type: "objet", voie: 1, y: 0, sprite: "piece" }] };
+      const partie = creerPartie([niveau]);
+      avancer(partie, 1 / 120, { saut: true });
+      while (partie.vies === 3) avancer(partie, 1 / 120, {});
+      if (apres < 0) {
+        const p2 = creerPartie([niveau]);
+        avancer(p2, 1 / 120, { saut: true });
+        while (p2.distance < partie.distance + apres * 150) avancer(p2, 1 / 120, {});
+        dessiner(canvas(rangee), p2);
+        continue;
+      }
+      for (let k = 0; k < apres * 120; k++) avancer(partie, 1 / 120, {});
+      dessiner(canvas(rangee), partie);
+    }
+  } else if (filtre === "destinations") {
     const rangee = document.createElement("section");
     racine.appendChild(rangee);
     for (const palette of Object.entries(PALETTES_PLAGE)) scene(canvas(rangee), "plage", { palette });
