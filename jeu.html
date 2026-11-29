@@ -32,23 +32,6 @@
       <button id="btn-start" class="btn btn-gros btn-rose btn-plein btn-pulse" type="button">PRESS START</button>
     </section>
 
-    <!-- Fin de partie (cachée tant qu'aucune partie n'est finie) -->
-    <section id="fin" class="carte" hidden>
-      <h2 id="fin-titre">GAME OVER</h2>
-      <p class="score-total"><span id="fin-score">0</span> pts</p>
-      <table class="detail-score" id="fin-detail"></table>
-      <form id="form-score" class="form-score" novalidate>
-        <label for="champ-nom">Ton prénom</label>
-        <input id="champ-nom" name="nom" type="text" maxlength="12" autocomplete="given-name" required>
-        <p class="aide">Ton prénom et ton score sont visibles dans le classement.</p>
-        <p id="form-message" class="message" role="status"></p>
-        <div class="boutons">
-          <button id="btn-enregistrer" class="btn" type="submit">Enregistrer mon score</button>
-          <button id="btn-rejouer" class="btn btn-cyan" type="button">Rejouer</button>
-        </div>
-      </form>
-    </section>
-
     <!-- Classement -->
     <section id="classement" class="carte">
       <h2>High scores</h2>
@@ -57,6 +40,28 @@
       <p class="lot"><span class="etoile">★</span> <span data-config="LOT"></span></p>
     </section>
   </main>
+
+
+  <!-- Pop-up de fin de partie : s'ouvre à chaque fin de partie -->
+  <div id="popup-fin" class="popup" role="dialog" aria-modal="true" aria-labelledby="fin-titre" hidden>
+    <div class="carte popup-carte">
+      <button id="btn-fermer" class="btn-fermer" type="button" aria-label="Fermer">✕</button>
+      <h2 id="fin-titre">GAME OVER</h2>
+      <p class="score-total"><span id="fin-score">0</span> pts</p>
+      <table class="detail-score" id="fin-detail"></table>
+      <form id="form-score" class="form-score" novalidate>
+        <label for="champ-nom">Ton prénom</label>
+        <input id="champ-nom" name="nom" type="text" maxlength="12" autocomplete="given-name" enterkeyhint="send" required>
+        <p class="aide">Ton prénom et ton score sont visibles dans le classement. Un record par prénom.</p>
+        <p id="form-message" class="message" role="status"></p>
+        <div class="boutons">
+          <button id="btn-enregistrer" class="btn btn-rose" type="submit">Enregistrer mon score</button>
+          <button id="btn-voir" class="btn" type="button" hidden>Voir le classement</button>
+          <button id="btn-rejouer" class="btn btn-cyan" type="button">Rejouer</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Le jeu, en plein écran -->
   <div id="jeu" class="jeu" hidden>

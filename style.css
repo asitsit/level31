@@ -207,6 +207,33 @@ h2 { font-size: 14px; color: var(--cyan); text-transform: uppercase; }
 .aide { margin: 0 0 8px; font-size: 20px; opacity: .8; }
 .message { min-height: 1.3em; margin: 0 0 12px; color: var(--jaune); }
 
+/* ---------- Pop-up de fin de partie ---------- */
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 5, 26, .82);
+  overflow-y: auto;
+}
+.popup-carte { position: relative; width: 100%; max-width: 420px; margin: auto; padding-top: 24px; }
+.btn-fermer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  color: var(--texte);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+body.popup-ouverte { overflow: hidden; }
+
 /* ---------- Classement ---------- */
 .cloture { margin: 0 0 12px; }
 #compte-rebours { color: var(--jaune); }

@@ -45,7 +45,7 @@ Trois pages, sans framework.
    - **Infos de la soirée** : ouvre la page Infos ;
    - **Mini game** : ouvre la page Jeu.
 2. **Infos** (`infos.html`) : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur), boutons "Je viens / Je ne viens pas" qui ouvrent WhatsApp, lien vers le jeu.
-3. **Jeu** (`jeu.html`) : règles en 3 lignes et bouton `PRESS START`, le jeu en plein écran, l'écran de fin (score détaillé, saisie du prénom, bouton "Enregistrer mon score"), puis le classement (top 10, temps restant avant la clôture, description du lot).
+3. **Jeu** (`jeu.html`) : règles en 3 lignes et bouton `PRESS START`, le jeu en plein écran, une pop-up à chaque fin de partie (score détaillé, prénom prérempli avec le dernier utilisé, boutons "Enregistrer mon score", "Rejouer", puis "Voir le classement"), puis le classement (top 10, temps restant avant la clôture, description du lot).
 
 Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu (elles sont à un tap depuis l'accueil).
 
@@ -93,7 +93,7 @@ Le score maximum théorique est calculé dans `scoring.js` à partir des donnée
 - Victoire (6 niveaux terminés) : écran "LEVEL 31 COMPLETE" avec feux d'artifice en pixels, détail du score.
 - Défaite (0 vie) : écran "GAME OVER", score partiel, possibilité d'enregistrer ou de rejouer.
 - Dans les deux cas : saisie du prénom (12 caractères max, lettres, chiffres, espaces, tirets et accents autorisés), bouton enregistrer, bouton rejouer.
-- Le nombre de parties n'est pas limité. Seul le meilleur score de chaque joueur est conservé.
+- Le nombre de parties n'est pas limité. Le classement garde le meilleur score de chaque prénom sur chaque téléphone : plusieurs invités peuvent jouer sur le même téléphone, chacun avec son prénom. La pop-up indique si le score est un nouveau record ou si l'ancien record reste.
 
 ## 5. Les 6 niveaux
 
@@ -316,7 +316,7 @@ create index if not exists scores_score_idx on public.scores (score desc);
 alter table public.scores enable row level security;
 ```
 
-`player_id` est un identifiant aléatoire généré une fois dans le navigateur (`localStorage`). Il permet de garder le meilleur score par joueur même si deux invités ont le même prénom.
+`player_id` est un identifiant aléatoire généré une fois dans le navigateur (`localStorage`). Le meilleur score est gardé par couple (téléphone, prénom), sans tenir compte des majuscules : deux invités qui ont le même prénom sur deux téléphones restent distincts, et deux invités sur un même téléphone aussi.
 
 ### 6.4 API
 
@@ -333,7 +333,8 @@ alter table public.scores enable row level security;
   4. `score` : entier entre 0 et le maximum théorique (valeur codée dans l'API, doit rester synchronisée avec `scoring.js`).
   5. `details` : objet de taille limitée (par exemple moins de 1 Ko).
   6. Limite de fréquence simple : 1 envoi par `playerId` toutes les 5 secondes.
-- Action : si le joueur n'existe pas, insertion. S'il existe, mise à jour uniquement si le nouveau score est supérieur à l'ancien.
+- Action : si ce prénom n'a pas encore de score sur ce téléphone, insertion. Sinon, mise à jour uniquement si le nouveau score est supérieur à l'ancien.
+- Réponse enrichie : `record` indique si le score envoyé est un nouveau record.
 - Réponse : `{ ok: true, rank, best }`.
 
 **Variables d'environnement Vercel** (jamais dans le code ni dans le dépôt) :

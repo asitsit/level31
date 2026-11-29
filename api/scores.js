@@ -67,26 +67,31 @@ async function enregistrer(req, res) {
     return envoyer(res, 400, { error: "Détails trop volumineux." });
   }
 
-  // 6. Limite de fréquence
-  const filtre = `player_id=eq.${playerId}`;
-  const [existant] = await supabase(`scores?${filtre}&select=score,last_submit_at`);
-  const maintenant = new Date().toISOString();
-  if (existant && Date.now() - Date.parse(existant.last_submit_at) < DELAI_ENTRE_ENVOIS_MS) {
+  // 6. Limite de fréquence (par téléphone, tous prénoms confondus)
+  const joueur = `player_id=eq.${playerId}`;
+  const [dernier] = await supabase(`scores?${joueur}&select=last_submit_at&order=last_submit_at.desc&limit=1`);
+  if (dernier && Date.now() - Date.parse(dernier.last_submit_at) < DELAI_ENTRE_ENVOIS_MS) {
     return envoyer(res, 429, { error: "Doucement ! Réessaie dans quelques secondes." });
   }
 
+  // Un meilleur score par prénom et par téléphone : plusieurs invités peuvent jouer
+  // sur le même téléphone. "ilike" sans joker = même prénom, majuscules ignorées.
+  const [existant] = await supabase(`scores?${joueur}&name=ilike.${encodeURIComponent(name)}&select=id,score`);
+  const maintenant = new Date().toISOString();
   let best = score;
+  let record = true;
   if (!existant) {
     await supabase("scores", "POST", { player_id: playerId, name, score, details, last_submit_at: maintenant });
   } else if (score > existant.score) {
-    await supabase(`scores?${filtre}`, "PATCH", { name, score, details, updated_at: maintenant, last_submit_at: maintenant });
+    await supabase(`scores?id=eq.${existant.id}`, "PATCH", { name, score, details, updated_at: maintenant, last_submit_at: maintenant });
   } else {
     best = existant.score;
-    await supabase(`scores?${filtre}`, "PATCH", { name, last_submit_at: maintenant });
+    record = false;
+    await supabase(`scores?id=eq.${existant.id}`, "PATCH", { last_submit_at: maintenant });
   }
 
   const rank = (await compter(`scores?select=id&score=gt.${best}`)) + 1;
-  return envoyer(res, 200, { ok: true, rank, best });
+  return envoyer(res, 200, { ok: true, rank, best, record });
 }
 
 /** Supprime les caractères de contrôle et les espaces superflus, puis vérifie le format. */

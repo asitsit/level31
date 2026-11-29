@@ -114,7 +114,20 @@ async function principal() {
   const filtre = new URLSearchParams(location.search).get("theme");
   const racine = document.querySelector("#planches");
 
-  if (filtre === "ecrans") {
+  if (filtre === "souvenirs") {
+    // Toutes les cartes de fin de niveau, dans l'ordre du jeu (le bonus après le niveau 5)
+    const ordre = [1, 2, 3, 4, 5, "mariage", 6];
+    for (let i = 0; i < ordre.length; i += 4) {
+      const rangee = document.createElement("section");
+      racine.appendChild(rangee);
+      for (const id of ordre.slice(i, i + 4)) {
+        const p = creerPartie(LEVELS, { alea: () => 0.3 });
+        const niveau = LEVELS.find((l) => l.id === id);
+        Object.assign(p, { niveau, theme: THEMES[niveau.theme], entites: [], distance: 300, phase: "souvenir", tPhase: 1.2, temps: 3 });
+        dessiner(canvas(rangee), p);
+      }
+    }
+  } else if (filtre === "ecrans") {
     // Les écrans du déroulé : quiz, réponse, souvenir, portail du bonus, arrivée, victoire
     const etat = (niveauId, phase, reglages = {}) => {
       const p = creerPartie(LEVELS, { alea: () => 0.3 });

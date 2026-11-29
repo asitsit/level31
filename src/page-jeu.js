@@ -38,6 +38,9 @@ function fermerJeu() {
   document.body.classList.remove("en-jeu");
 }
 
+const CLE_PRENOM = "level31.prenom";
+
+/** À chaque fin de partie : pop-up avec le score et la saisie du prénom. */
 function finDePartie(partie) {
   fermerJeu();
   derniereFin = { score: score(partie), details: { ...partie.details, victoire: partie.victoire } };
@@ -55,12 +58,25 @@ function finDePartie(partie) {
   );
   $("#form-message").textContent = "";
   const bouton = $("#btn-enregistrer");
+  bouton.hidden = false;
   bouton.disabled = false;
   bouton.textContent = "Enregistrer mon score";
-  $("#depart").hidden = true;
-  const fin = $("#fin");
-  fin.hidden = false;
-  fin.scrollIntoView({ block: "start" });
+  $("#btn-voir").hidden = true;
+  const champ = $("#champ-nom");
+  champ.disabled = false;
+  champ.value = localStorage.getItem(CLE_PRENOM) || "";
+  ouvrirPopup();
+  if (!champ.value) champ.focus();
+}
+
+function ouvrirPopup() {
+  $("#popup-fin").hidden = false;
+  document.body.classList.add("popup-ouverte");
+}
+
+function fermerPopup() {
+  $("#popup-fin").hidden = true;
+  document.body.classList.remove("popup-ouverte");
 }
 
 // ---------- Enregistrement du score ----------
@@ -80,11 +96,16 @@ async function enregistrer(ev) {
   const bouton = $("#btn-enregistrer");
   bouton.disabled = true;
   message.textContent = "Envoi...";
+  localStorage.setItem(CLE_PRENOM, nom);
   const r = await envoyerScore(nom, envoi.score, envoi.details);
   if (r.ok) {
-    message.textContent = r.best > envoi.score
-      ? `Enregistré. Ton record reste ${r.best} pts (${r.rank}e).`
-      : `Enregistré ! Tu es ${r.rank === 1 ? "1er" : `${r.rank}e`} du classement.`;
+    const rang = r.rank === 1 ? "1er" : `${r.rank}e`;
+    message.textContent = r.record
+      ? `Nouveau record pour ${nom} : ${r.best} pts, ${rang} du classement !`
+      : `Enregistré. Le record de ${nom} reste ${r.best} pts (${rang}).`;
+    bouton.hidden = true;
+    champ.disabled = true;
+    $("#btn-voir").hidden = false;
     rafraichirClassement();
   } else {
     message.textContent = r.error;
@@ -142,7 +163,15 @@ function compteARebours() {
 remplirConfig();
 sceneDiscrete();
 $("#btn-start").addEventListener("click", demarrer);
-$("#btn-rejouer").addEventListener("click", demarrer);
+$("#btn-rejouer").addEventListener("click", () => {
+  fermerPopup();
+  demarrer();
+});
+$("#btn-fermer").addEventListener("click", fermerPopup);
+$("#btn-voir").addEventListener("click", () => {
+  fermerPopup();
+  $("#classement").scrollIntoView({ block: "start" });
+});
 $("#form-score").addEventListener("submit", enregistrer);
 compteARebours();
 rafraichirClassement();
