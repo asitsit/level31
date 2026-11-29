@@ -16,6 +16,9 @@
 //   R0     la bague (niveau 5), seule dans sa voie
 //   Des figures reliées par "+" sont au même endroit : "B-1+S0+L1:1".
 // Tout est fixe (pas de hasard) : le score maximum est calculable.
+//
+// Questions : la PREMIÈRE réponse est toujours la bonne (bonne: 0). Le jeu tire 2 questions
+// par niveau au début de la partie et mélange les réponses.
 
 const VOIES = [-1, 0, 1];
 
@@ -112,6 +115,8 @@ export const LEVELS = [
       { q: "Comment s'écrit le nom de la ville où il a grandi ?", reponses: ["MONTSOULT", "MONTSOU", "MONSOULT"], bonne: 0 },
       { q: "Quel était son doudou ?", reponses: ["Un morceau de pyjama", "Un torchon", "Une écharpe"], bonne: 0 },
       { q: "Qu'est-ce qu'il mangeait en quantité industrielle ?", reponses: ["Des bonbons", "Des brocolis", "Des endives"], bonne: 0 },
+      { q: "Quel était son surnom quand il était petit ?", reponses: ["Alex", "Coco", "Mis"], bonne: 0 },
+      { q: "Quel métier voulait-il faire quand il serait grand ?", reponses: ["Acteur", "Pompier", "Astronaute"], bonne: 0 },
     ],
   },
   {
@@ -125,6 +130,8 @@ export const LEVELS = [
       { q: "À quel jeu jouait-il le plus au collège ?", reponses: ["Call of Duty", "FIFA", "Animal Crossing"], bonne: 0 },
       { q: "Comment s'appelait son collège ?", reponses: ["Marcel Pagnol", "Jean Moulin", "Victor Hugo"], bonne: 0 },
       { q: "Quelle console portable a le plus voyagé dans son sac ?", reponses: ["Game Boy", "PSP", "Calculatrice graphique"], bonne: 0 },
+      { q: "Quel était son pseudo en ligne ?", reponses: ["Teragorn", "Lebossdu95", "Alexo"], bonne: 0 },
+      { q: "De quelle couleur était sa cartouche Pokémon ?", reponses: ["Bleu", "Rouge", "Jaune"], bonne: 0 },
     ],
   },
   {
@@ -151,6 +158,7 @@ export const LEVELS = [
       { q: "Quel était son surnom à Centrale Lyon ?", reponses: ["NAYTO", "NAITO", "NETTO"], bonne: 0 },
       { q: "Quelle bière revient le plus dans ses souvenirs ?", reponses: ["Une Kronenbourg", "Une tisane", "Un jus d'orange tiède"], bonne: 0 },
       { q: "Comment s'appelait sa première coloc ?", reponses: ["La Taverne", "L'Auberge", "Le Donjon"], bonne: 0 },
+      { q: "D'où vient le surnom NAYTO ?", reponses: ["Wati by night", "Les rois de la night", "Netto, le plus c'est le moins"], bonne: 0 },
     ],
   },
   {
@@ -163,8 +171,8 @@ export const LEVELS = [
     carteSouvenir: "Niveau 5 terminé : tous les blocages ont fini en post-it.",
     questions: [
       { q: "Quel est l'objet le plus précieux d'un facilitateur ?", reponses: ["Le post-it", "Le fax", "Le diapason"], bonne: 0 },
-      // [À CONFIRMER] la bonne réponse : écartée du tirage tant qu'elle n'est pas validée
-      { q: "Quel est le nom de la colle derrière le post-it ?", reponses: ["Méga sticky", "Super sticky", "Juste sticky"], bonne: 1, aConfirmer: true },
+      { q: "Quel est le nom de la colle derrière le post-it ?", reponses: ["Super sticky", "Méga sticky", "Juste sticky"], bonne: 0 },
+      { q: "Où a-t-il fait sa demande en mariage ?", reponses: ["En Corse", "En Espagne", "À La Réunion"], bonne: 0 },
     ],
   },
   {

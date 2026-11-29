@@ -1,7 +1,7 @@
 # LEVEL 31
 
 Mini-site et mini-jeu rétro pour fêter mes 31 ans, mardi 15 décembre 2026, dans un bar à Paris.
-Les invités ouvrent un lien sur mobile, voient le lieu et l'heure, jouent à un runner qui traverse ma vie en 6 niveaux, répondent à des questions bonus, puis entrent leur prénom dans un classement. Le meilleur score gagne un petit trophée imprimé en 3D.
+Les invités ouvrent un lien sur mobile, voient le lieu et l'heure, jouent à un runner qui traverse ma vie en 6 niveaux, répondent à des questions bonus, puis entrent leur prénom dans un classement. Le meilleur score gagne un petit cadeau.
 
 Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans quel ordre, avec quelles règles et comment mettre en ligne.
 
@@ -17,7 +17,7 @@ Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans
 | Hébergement | Vercel (site + fonctions serveur) |
 | Base de données | Supabase (table des scores) |
 | Saisie | Prénom uniquement |
-| Lot | Trophée imprimé en 3D pour le meilleur score |
+| Lot | Un petit cadeau pour le gagnant |
 | Clôture | Mardi 15 décembre 2026 à 18h00 (heure de Paris) |
 | Pages | Accueil sans scroll avec 2 boutons (Infos de la soirée, Mini game), une page Infos, une page Jeu |
 | Direction artistique | Arcade rétro avec une touche de 3D (soleil rétro, sol quadrillé en perspective, logo en relief, boutons qui s'enfoncent) : fond `#0B0B2B`, rose `#FF2E88`, cyan `#2EF2FF`, jaune `#FFE600`, texte `#F4F4FF`, polices Press Start 2P et VT323 |
@@ -187,7 +187,8 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **Questions (pool de 3)** :
   1. Quel est l'objet le plus précieux d'un facilitateur ?
      - ✓ Le post-it / Le fax / Le diapason
-  2. Quel est le nom de la colle derrière le post-it ? Réponses : Méga sticky / Super sticky / Juste sticky. `[À CONFIRMER la bonne réponse]`
+  2. Quel est le nom de la colle derrière le post-it ?
+     - ✓ Super sticky / Méga sticky / Juste sticky
   3. `[À TROUVER]` Un autre fait vrai sur le métier (voir section 11).
 
 #### Bonus du niveau 5 : la bague (mini-niveau mariage)
@@ -411,7 +412,7 @@ Chaque étape a un critère de réussite. On ne passe à la suivante que si elle
 - [ ] Déploiement en production sur Vercel, vérification du lien final.
 - [ ] Remplacement des placeholders (heure, bar, adresse, liens).
 - [ ] Envoi du lien et du visuel carré sur WhatsApp, au plus tard lundi 7 décembre.
-- [ ] Mardi 15 décembre à 18h : le classement se ferme, tu relèves le gagnant et lui remets le trophée.
+- [ ] Mardi 15 décembre à 18h : le classement se ferme, tu relèves le gagnant et lui remets son cadeau.
 
 ## 8. Calendrier indicatif (aujourd'hui : samedi 28 novembre 2026)
 
@@ -425,7 +426,7 @@ Chaque étape a un critère de réussite. On ne passe à la suivante que si elle
 
 ## 9. Limites connues
 
-- **Triche** : le classement ne peut pas être rendu infalsifiable. Un invité technique pourrait appeler l'API directement avec un score plausible. Le plafond de score, la limite de fréquence et la clôture limitent le risque. Pour un trophée entre amis, c'est suffisant. Tu peux valider le gagnant en regardant le détail (`details`) de son score.
+- **Triche** : le classement ne peut pas être rendu infalsifiable. Un invité technique pourrait appeler l'API directement avec un score plausible. Le plafond de score, la limite de fréquence et la clôture limitent le risque. Pour un cadeau entre amis, c'est suffisant. Tu peux valider le gagnant en regardant le détail (`details`) de son score.
 - **Même prénom** : deux invités avec le même prénom restent distincts grâce à `player_id`, mais s'affichent pareil. Un invité qui vide les données de son navigateur devient un nouveau joueur.
 - **Offres gratuites** : l'usage prévu (quelques dizaines de joueurs sur une dizaine de jours) devrait rester largement dans les offres gratuites de Vercel et Supabase. Je ne suis pas certain des conditions exactes à ce jour, vérifie les pages de tarifs avant la mise en ligne. Supabase met parfois en pause les projets gratuits inactifs : lance quelques parties de test quelques jours avant l'envoi pour t'assurer que le projet est actif.
 - **Données personnelles** : seuls un prénom, un score et un identifiant aléatoire sont stockés. Ajoute une phrase d'information sous le champ de saisie ("Ton prénom et ton score sont visibles dans le classement").
@@ -447,7 +448,6 @@ Chaque étape a un critère de réussite. On ne passe à la suivante que si elle
 - Heure de début, nom et adresse du bar, prénom exact à afficher.
 
 ### Questions encore ouvertes
-- Niveau 5, colle du post-it : quelle est la bonne réponse (méga sticky, super sticky ou juste sticky) ? "Super Sticky" existe aussi comme gamme de produits, la question peut prêter à débat. **En attendant, la question est écartée du tirage : le niveau 5 n'a qu'une question.**
 - Niveau 5, 3e question : un autre fait vrai sur ton métier (phrase culte, couleur de post-it préférée, outil fétiche, nombre de post-its par atelier).
 - Niveau 4 : d'autres anecdotes de Centrale Lyon pour agrandir le pool (BDE, WEI, soirées, lieux, phrases cultes).
 

@@ -133,10 +133,10 @@ console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min $
   verifier(p.phase === "fin" && !p.victoire, `joueur passif : game over au niveau ${p.niveau.id}, ${score(p)} pts`);
 }
 {
-  // Le tirage du quiz : 2 questions par niveau (1 au niveau 5 tant que la 2e n'est pas confirmée).
+  // Le tirage du quiz : 2 questions par niveau, aucune au niveau 6.
   const p = creerPartie(LEVELS, { alea: Math.random });
   const nb = Object.fromEntries(Object.entries(p.questions).map(([id, qs]) => [id, qs.length]));
-  verifier(nb[1] === 2 && nb[4] === 2 && nb[5] === 1 && nb[6] === 0, `questions tirées par niveau : ${JSON.stringify(nb)}`);
+  verifier(nb[1] === 2 && nb[4] === 2 && nb[5] === 2 && nb[6] === 0, `questions tirées par niveau : ${JSON.stringify(nb)}`);
 }
 
 // ---------- 3. Prénoms ----------
