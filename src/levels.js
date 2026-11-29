@@ -145,6 +145,8 @@ export const LEVELS = [
       { q: "Quelle est sa pire note à un DM de maths ?", reponses: ["2 sur 20", "1 sur 20", "3 sur 20"], bonne: 0 },
       { q: "Quel a été son parcours en prépa ?", reponses: ["MPSI puis PSI", "MPSI puis MP", "PCSI puis PSI"], bonne: 0 },
       { q: "Quelle ligne de train prenait-il pour rentrer de l'école ?", reponses: ["La ligne H", "La ligne N", "La ligne L"], bonne: 0 },
+      { q: "Quelle matière détestait-il le plus ?", reponses: ["Philo", "Maths", "Sport"], bonne: 0 },
+      { q: "Que faisait-il le dimanche pour décompresser ?", reponses: ["Du géocaching", "De la lecture", "Des jeux vidéo"], bonne: 0 },
     ],
   },
   {

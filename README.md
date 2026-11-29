@@ -448,7 +448,6 @@ Chaque étape a un critère de réussite. On ne passe à la suivante que si elle
 - Heure de début, nom et adresse du bar, prénom exact à afficher.
 
 ### Questions encore ouvertes
-- Niveau 5, 3e question : un autre fait vrai sur ton métier (phrase culte, couleur de post-it préférée, outil fétiche, nombre de post-its par atelier).
 - Niveau 4 : d'autres anecdotes de Centrale Lyon pour agrandir le pool (BDE, WEI, soirées, lieux, phrases cultes).
 
 ### Cartes souvenir
