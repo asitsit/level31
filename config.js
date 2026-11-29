@@ -10,7 +10,7 @@ export const CONFIG = {
   BAR_NOM: "[NOM DU BAR]",
   BAR_ADRESSE: "[ADRESSE], Paris",
   BAR_MAPS_URL: "[LIEN GOOGLE MAPS]",
-  WHATSAPP_URL: "[LIEN WHATSAPP]", // lien wa.me/336... (message pré-rempli) ou lien de groupe
+  WHATSAPP_URL: "[LIEN WHATSAPP]", // facultatif : petit lien "Écris-moi sur WhatsApp" sous les réponses, caché tant qu'il reste entre crochets
   CLOTURE_ISO: "2026-12-15T18:00:00+01:00",
   LOT: "Un petit cadeau pour le gagnant !",
 };

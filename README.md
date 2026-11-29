@@ -44,7 +44,7 @@ Trois pages, sans framework.
 1. **Accueil** (`index.html`) : un seul écran, sans scroll. "LEVEL 31", prénom, date, décor rétro en perspective, et 2 gros boutons :
    - **Infos de la soirée** : ouvre la page Infos ;
    - **Mini game** : ouvre la page Jeu.
-2. **Infos** (`infos.html`) : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur), boutons "Je viens / Je ne viens pas" qui ouvrent WhatsApp, lien vers le jeu.
+2. **Infos** (`infos.html`) : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur), réponse à l'invitation (prénom + "Je viens" / "Je ne viens pas", enregistrée en base, modifiable), liste des prénoms de ceux qui viennent et nombre de ceux qui ne viennent pas, lien vers le jeu. Lien WhatsApp facultatif, caché tant qu'il n'est pas renseigné dans `config.js`.
 3. **Jeu** (`jeu.html`) : règles en 3 lignes et bouton `PRESS START`, le jeu en plein écran, une pop-up à chaque fin de partie (score détaillé, prénom prérempli avec le dernier utilisé, boutons "Enregistrer mon score", "Rejouer", puis "Voir le classement"), puis le classement (top 10, temps restant avant la clôture, description du lot).
 
 Règle absolue : les infos pratiques ne sont jamais cachées derrière le jeu (elles sont à un tap depuis l'accueil).
@@ -291,7 +291,9 @@ level31/
     leaderboard.js     // appels à l'API
     ics.js             // génération du fichier calendrier
   api/
+    _commun.js         // outils partagés (Supabase, prénoms) ; "_" = pas une route
     scores.js          // GET top 10, POST score
+    reponses.js        // GET liste des réponses, POST "je viens / je ne viens pas"
   supabase/
     schema.sql
   scripts/
@@ -337,6 +339,10 @@ alter table public.scores enable row level security;
 - Action : insertion d'une ligne par partie.
 - Réponse : `{ ok, rank, score, best, record }` : rang de cette partie, meilleur score du prénom sur ce téléphone, et `record` si cette partie le bat.
 
+
+**`GET /api/reponses`** : `{ viennent: [prénoms], nbViennent, nbAbsents }`. Seuls les prénoms de ceux qui viennent sont publics.
+
+**`POST /api/reponses`** : `{ playerId, name, vient }`. Une réponse par prénom et par téléphone (prénom de 1 à 20 caractères), la dernière compte. 1 envoi toutes les 3 secondes par téléphone. Table `reponses` dans `supabase/schema.sql`.
 
 **Variables d'environnement Vercel** (jamais dans le code ni dans le dépôt) :
 ```

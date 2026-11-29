@@ -36,10 +36,22 @@
 
     <section class="carte">
       <h2>Tu viens ?</h2>
-      <div class="boutons">
-        <a id="btn-oui" class="btn" target="_blank" rel="noopener">Je viens</a>
-        <a id="btn-non" class="btn btn-cyan" target="_blank" rel="noopener">Je ne viens pas</a>
+      <form id="form-reponse" class="form-score" novalidate>
+        <label for="reponse-nom">Ton prénom</label>
+        <input id="reponse-nom" name="nom" type="text" maxlength="20" autocomplete="given-name" required>
+        <div class="boutons">
+          <button class="btn" type="submit" data-vient="oui">Je viens</button>
+          <button class="btn btn-cyan" type="submit" data-vient="non">Je ne viens pas</button>
+        </div>
+        <p id="reponse-message" class="message" role="status"></p>
+        <p class="aide">Les prénoms de ceux qui viennent sont visibles ci-dessous. Tu peux changer d'avis à tout moment.</p>
+      </form>
+      <div class="liste-venue">
+        <h3>Ils viennent <span id="nb-viennent" class="compteur">0</span></h3>
+        <ul id="liste-viennent" class="noms"><li class="vide">Chargement...</li></ul>
+        <p id="nb-absents" class="aide"></p>
       </div>
+      <a id="lien-whatsapp" class="lien-discret" target="_blank" rel="noopener" hidden>Un message ? Écris-moi sur WhatsApp</a>
     </section>
 
     <a class="btn btn-gros btn-rose btn-plein" href="jeu.html">Jouer au mini game</a>

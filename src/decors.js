@@ -330,11 +330,11 @@ const DECORS = {
     }
   },
 
-  // Niveau 6 : plage au coucher du soleil, avec un détail par destination
+  // Niveau 6 : plage au coucher du soleil, volcan, voiliers et jeepney
   plage(ctx, hz, d, p, t) {
     degrade(ctx, 0, hz - 40, [p.cielHaut, p.ciel]);
-    if (p.variante === "reunion") {
-      // Piton de la Fournaise : volcan, lueur de lave, panache
+    {
+      // Volcan au loin, lueur de lave, panache
       ctx.fillStyle = "#5A3A4A";
       for (let y = 0; y < 90; y += 2) {
         const demi = 30 + y * 1.4;
@@ -347,7 +347,7 @@ const DECORS = {
     soleilRetro(ctx, 150 - d * 0.05, hz - 40, 60, "#FFE600", "#FF7A3D", hz - 40);
     ctx.fillStyle = p.iles;
     ctx.fillRect(10 - d * 0.1, hz - 50, 70, 10); ctx.fillRect(24 - d * 0.1, hz - 58, 30, 8);
-    if (p.variante !== "reunion") { ctx.fillRect(270 - d * 0.1, hz - 48, 90, 8); ctx.fillRect(300 - d * 0.1, hz - 54, 36, 6); }
+
     degrade(ctx, hz - 40, hz, [p.mer, rampe(p.mer).s1]);
     for (let y = hz - 38; y < hz; y += 4) {
       const l = 70 - (hz - y) * 0.6;
@@ -356,7 +356,7 @@ const DECORS = {
       ctx.fillStyle = "rgba(255,255,255,.35)";
       ctx.fillRect(((y * 37) % L), y + 2, 14, 1);
     }
-    if (p.variante === "guadeloupe") {
+    {
       for (const [x0, v] of [[60, 18], [250, 12]]) {
         const x = Math.round(((x0 + t * v) % 400) - 20 - d * 0.08);
         const y = hz - 22 + Math.round(Math.sin(t * 2 + x0) * 1.5);
@@ -364,7 +364,7 @@ const DECORS = {
         ctx.fillStyle = "#E53935"; ctx.fillRect(x - 4, y, 18, 4);
       }
     }
-    if (p.variante === "philippines") {
+    {
       ctx.fillStyle = "#C9B48A"; ctx.fillRect(0, hz - 6, L, 6);
       dessinerSprite(ctx, "jeepney", ((t * 45) % 460) - 60 - d * 0.1, hz - 26, 1);
     }

@@ -30,3 +30,21 @@ alter table public.scores enable row level security;
 -- nouvelles tables ne sont plus forcément ouvertes à l'API : sans cette ligne, erreur 403.
 grant usage on schema public to service_role;
 grant select, insert, update on public.scores to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Réponses à l'invitation ("Je viens" / "Je ne viens pas").
+-- Une réponse par prénom et par téléphone ; la dernière réponse compte.
+
+create table if not exists public.reponses (
+  id          uuid primary key default gen_random_uuid(),
+  player_id   uuid not null,                 -- identifiant aléatoire du téléphone
+  name        text not null check (char_length(name) between 1 and 20),
+  vient       boolean not null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create unique index if not exists reponses_joueur_prenom_idx on public.reponses (player_id, lower(name));
+
+alter table public.reponses enable row level security;
+grant select, insert, update on public.reponses to service_role;

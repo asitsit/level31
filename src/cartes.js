@@ -93,8 +93,7 @@ export function dessinerCarteIntro(ctx, niveau, temps = 0) {
   cadre(ctx, niveau.bonus === true ? "#FFE600" : "#2EF2FF");
   texte(ctx, niveau.bonus === true ? "BONUS !" : `NIVEAU ${niveau.id}`, L / 2, 70, 18, "#FF2E88", "center");
   texte(ctx, theme.titre, L / 2, 100, 10, "#2EF2FF", "center");
-  const lieux = theme.sections ? theme.sections.map((s) => s.lieu).join(" · ") : theme.lieu;
-  texte(ctx, lieux.toUpperCase(), L / 2, 118, theme.sections ? 6 : 8, "#F4F4FF", "center");
+  texte(ctx, theme.lieu.toUpperCase(), L / 2, 118, 8, "#F4F4FF", "center");
 
   dessinerSprite(ctx, `${theme.personnage}_face`, L / 2 - 36, 138, 4);
 

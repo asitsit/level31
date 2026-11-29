@@ -22,7 +22,7 @@ export const THEMES = {
     obstacles: ["parent", "coupure", "sac"],
   },
   prepa: {
-    titre: "CLASSE PRÉPA", lieu: "MPSI puis PSI",
+    titre: "LA PRÉPA", lieu: "MPSI puis PSI",
     personnage: "prepa", decor: "prepa",
     palette: { ciel: "#E2D5B8", accent: "#F4F4FF", sol: "#8C5A30", solFonce: "#7E5129", route: "#B88250", routeFonce: "#AD7746" },
     decorLateral: { sprite: "bureau", periode: 80, echelle: 2.2 },
@@ -35,7 +35,7 @@ export const THEMES = {
     palette: { ciel: "#3A2370", accent: "#FF2E88", sol: "#1F3A2A", solFonce: "#1A3224", route: "#3A3A4C", routeFonce: "#343445" },
     decorLateral: { sprite: "lampadaire", periode: 120, echelle: 2.4 },
     objets: ["biere", "ecocup"],
-    obstacles: ["vomi", "cone", "fetard"],
+    obstacles: ["vomi", "pack", "cone", "fetard"],
   },
   facilitateur: {
     titre: "AUJOURD'HUI", lieu: "Facilitateur",
@@ -56,7 +56,7 @@ export const THEMES = {
     obstacles: [], // bonus festif : aucun obstacle, aucune vie perdue
   },
   plage: {
-    titre: "LEVEL 31", lieu: "Philippines",
+    titre: "LEVEL 31", lieu: "La plage",
     personnage: "plage", decor: "plage",
     palette: { ciel: "#FFB65C", cielHaut: "#6A2C8C", mer: "#1E7FC2", iles: "#3B2A5A", accent: "#FF2E88",
       sol: "#E9C47F", solFonce: "#E0BA74", route: "#F4DCA6", routeFonce: "#EED39A" },
@@ -65,18 +65,3 @@ export const THEMES = {
     obstacles: ["crabe", "vague", "parasol"],
   },
 };
-
-// Variantes de palette pour les 3 destinations du niveau 6.
-export const PALETTES_PLAGE = {
-  Philippines: { ...THEMES.plage.palette, variante: "philippines" },
-  Guadeloupe: { ...THEMES.plage.palette, variante: "guadeloupe", ciel: "#FF8F6B", cielHaut: "#2B3C8C", mer: "#13A3B5", iles: "#2B4A3A" },
-  "La Réunion": { ...THEMES.plage.palette, variante: "reunion", ciel: "#FFD27A", cielHaut: "#C2456B", mer: "#2266B0", iles: "#4A3A3A", route: "#D9C7A8", routeFonce: "#CFBC9C" },
-};
-
-// Le niveau 6 traverse les 3 destinations : à partir de quelle fraction du niveau, et quels objets.
-THEMES.plage.palette = PALETTES_PLAGE.Philippines;
-THEMES.plage.sections = [
-  { depuis: 0, lieu: "Philippines", palette: PALETTES_PLAGE.Philippines, objets: ["coco", "cocktail"] },
-  { depuis: 1 / 3, lieu: "Guadeloupe", palette: PALETTES_PLAGE.Guadeloupe, objets: ["tipunch", "coco"] },
-  { depuis: 2 / 3, lieu: "La Réunion", palette: PALETTES_PLAGE["La Réunion"], objets: ["cocktail", "coco"] },
-];

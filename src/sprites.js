@@ -422,7 +422,7 @@ def("lunettes", 24, 11, { echelle: 0.75, nom: "Lunettes" }, (p) => {
   p.contour();
 });
 
-def("biere", 12, 30, { echelle: 0.85, nom: "Kro (générique)" }, (p) => {
+def("biere", 12, 30, { echelle: 0.85, nom: "Kro" }, (p) => {
   const verre = "#3F7F2F";
   p.cylindre(4, 2, 4, 8, verre);
   p.poly([[4, 9], [8, 9], [10, 13], [2, 13]], rampe(verre).b);
@@ -569,7 +569,7 @@ def("polycopies", 24, 18, { echelle: 0.9, nom: "Polycopiés" }, (p) => {
   p.contour();
 });
 
-def("vomi", 28, 9, { echelle: 0.9, nom: "Flaque de vomi" }, (p) => {
+def("vomi", 28, 9, { echelle: 0.9, nom: "Vomi" }, (p) => {
   const c = "#A5C93A";
   p.boule(14, 5, 12, 3, c, { plat: 0.6 });
   p.boule(6, 5, 4, 2.5, c, { plat: 0.6 });
@@ -724,12 +724,35 @@ def("cocotier", 30, 44, { nom: "Cocotier" }, (p) => {
 
 // ---------- Ajouts : objets ----------
 
-def("ecocup", 14, 18, { echelle: 0.8, nom: "Gobelet" }, (p) => {
-  p.cylindre(2, 4, 10, 13, "#F2C230");
-  p.rect(2, 4, 10, 3, "#FBF6E6"); // mousse
-  p.rect(3, 3, 8, 1, "#FFFFFF");
-  for (let y = 8; y < 17; y++) { p.set(2, y, "#FBE9A6"); p.set(11, y, "#C9962A"); }
-  p.rect(4, 10, 6, 4, "#FF2E88"); // sérigraphie générique
+def("ecocup", 16, 20, { echelle: 0.8, nom: "Gobelet rouge" }, (p) => {
+  // Gobelet de soirée rouge, évasé vers le haut, bord blanc
+  const rouge = "#D7262E";
+  p.poly([[1, 3], [15, 3], [12, 19], [4, 19]], rouge);
+  const r = { l: "#F0525A", b: rouge, s1: "#A81C23", s2: "#7A1218" };
+  for (let y = 3; y < 19; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (!p.get(x, y)) continue;
+      const g = 1 + (y - 3) * (3 / 16), d = 15 - (y - 3) * (3 / 16);
+      const t = (x - g) / (d - g);
+      p.set(x, y, t < 0.22 ? r.l : t < 0.62 ? r.b : t < 0.85 ? r.s1 : r.s2);
+    }
+  }
+  p.rect(1, 3, 14, 2, "#F4F4FF"); // bord blanc
+  p.rect(2, 2, 12, 1, "#FFFFFF");
+  for (const y of [9, 14]) p.ligne(3 + (y - 3) * 0.19, y, 12 - (y - 3) * 0.19, y, r.s1); // rainures
+  p.contour();
+});
+
+def("pack", 24, 22, { echelle: 0.9, nom: "Pack de bière" }, (p) => {
+  // Pack de 6 bouteilles en carton, goulots qui dépassent
+  for (const x of [4, 9, 14, 19]) {
+    p.cylindre(x - 1, 1, 3, 7, "#3F7F2F");
+    p.rect(x - 1, 0, 3, 1, "#E0B020");
+  }
+  p.boite(1, 7, 22, 14, "#C98A3E");
+  p.rect(1, 11, 22, 4, "#C62828");          // bandeau rouge générique
+  p.rect(1, 12, 22, 1, "#E8453F");
+  p.rect(9, 7, 6, 2, "#8A5A24");             // poignée
   p.contour();
 });
 

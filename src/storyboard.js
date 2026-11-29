@@ -6,7 +6,7 @@
 import { creerPartie, avancer, dessiner, L, H } from "./engine.js";
 import { LEVELS } from "./levels.js";
 import { creerQuiz } from "./quiz.js";
-import { THEMES, PALETTES_PLAGE } from "./themes.js";
+import { THEMES } from "./themes.js";
 import { dessinerSprite, tailleSprite, infoSprite } from "./sprites.js";
 import { pourPolicePixel } from "./pixel.js";
 
@@ -176,10 +176,6 @@ async function principal() {
       for (let k = 0; k < apres * 120; k++) avancer(partie, 1 / 120, {});
       dessiner(canvas(rangee), partie);
     }
-  } else if (filtre === "destinations") {
-    const rangee = document.createElement("section");
-    racine.appendChild(rangee);
-    for (const palette of Object.entries(PALETTES_PLAGE)) scene(canvas(rangee), "plage", { palette });
   } else {
     for (const cle of Object.keys(THEMES)) {
       if (filtre && filtre !== cle) continue;
