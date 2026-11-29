@@ -104,7 +104,8 @@ export function dessinerCarteIntro(ctx, niveau, temps = 0) {
   y += 92;
   texte(ctx, "À ÉVITER", L / 2, y, 9, "#FF2E88", "center");
   if (theme.obstacles.length) {
-    rangeeIcones(ctx, theme.obstacles, y + 18, 40, (s) => (infoSprite(s).bloquant ? "ESQUIVE" : "SAUTE"));
+    rangeeIcones(ctx, theme.obstacles, y + 18, 40);
+    texte(ctx, "SAUTE PAR-DESSUS OU CHANGE DE VOIE", L / 2, y + 88, 6, "#2EF2FF", "center");
   } else {
     texte(ctx, "RIEN DU TOUT : PROFITE !", L / 2, y + 30, 8, "#F4F4FF", "center");
   }

@@ -1,7 +1,7 @@
 // L'habillage de chaque niveau : personnage, couleurs du sol, décor, objets et obstacles.
 // Le gameplay (motifs, vitesse, questions) est dans levels.js.
 // objets / obstacles : liste de sprites, utilisés à tour de rôle dans les motifs.
-// Un obstacle "bloquant" (personnes, parasol) ne se saute pas : il faut changer de voie.
+// Tous les obstacles se sautent ; les "grands" (personnes, parasol) servent aux figures B et P de levels.js.
 // decorLateral.sprites : éléments des bas-côtés, en alternance.
 
 export const THEMES = {

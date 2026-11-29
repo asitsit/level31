@@ -19,7 +19,7 @@ const PAS = 1 / 120;
 
 // ---------- Robot joueur ----------
 
-const estBloquant = (e) => e.type === "obstacle" && (e.bloquant || infoSprite(e.sprite).bloquant);
+const estBloquant = () => false; // tous les obstacles se sautent
 
 /** Une voie est dangereuse si un obstacle à esquiver y arrive bientôt. */
 function voieDangereuse(partie, voie, avant = 70) {
@@ -58,19 +58,31 @@ function decider(partie) {
     const dz = e.x - partie.distance;
     if (dz < 0 || dz > avance || e.pris || e.touche) continue;
     if (Math.abs(j.x - e.voie * VOIE) > VOIE * 0.6) continue;
-    if ((e.type === "obstacle" && !estBloquant(e)) || (e.type === "objet" && e.y)) {
+    if (e.type === "obstacle" || (e.type === "objet" && e.y)) {
       if (j.auSol) entree.saut = true;
     }
   }
   return entree;
 }
 
-function jouer({ robot = true, alea = () => 0.42, max = 120 * 60 * 20 } = {}) {
+/** Robot qui reste dans la voie du milieu et saute chaque obstacle : tout doit être franchissable. */
+function deciderSauteur(partie) {
+  const entree = decider(partie);
+  entree.gauche = entree.droite = false;
+  if (partie.phase === "course" && partie.recul <= 0) {
+    const avance = partie.niveau.vitesse * 0.27;
+    entree.saut = partie.joueur.auSol && partie.entites.some((e) => e.type === "obstacle" && e.voie === 0
+      && e.x - partie.distance >= 0 && e.x - partie.distance <= avance);
+  }
+  return entree;
+}
+
+function jouer({ robot = true, sauteur = false, alea = () => 0.42, max = 120 * 60 * 20 } = {}) {
   const partie = creerPartie(LEVELS, { alea });
   const journal = { chocsParNiveau: {}, bonusVisite: false, retourDistance: null, bagueDistance: null };
   for (let i = 0; i < max && partie.phase !== "fin"; i++) {
     const avant = { phase: partie.phase, vies: partie.vies, niveau: partie.niveau.id };
-    avancer(partie, PAS, robot ? decider(partie) : {});
+    avancer(partie, PAS, !robot ? {} : sauteur ? deciderSauteur(partie) : decider(partie));
     if (partie.vies < avant.vies) journal.chocsParNiveau[avant.niveau] = (journal.chocsParNiveau[avant.niveau] || 0) + 1;
     if (avant.phase === "course" && partie.phase === "portail") journal.bagueDistance = partie.distance;
     if (partie.niveau.bonus) journal.bonusVisite = true;
@@ -93,6 +105,12 @@ verifier(score(partie) === max, `partie parfaite = score maximum théorique (${s
 const duree = partie.temps;
 console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min ${Math.round(duree % 60)} s`
   + " (il répond tout de suite et passe les cartes au plus vite)");
+
+{
+  const { partie: p, journal: j } = jouer({ sauteur: true });
+  verifier(p.victoire && Object.keys(j.chocsParNiveau).length === 0,
+    `tous les obstacles se sautent : sans changer de voie, 6 niveaux sans choc (${JSON.stringify(j.chocsParNiveau)})`);
+}
 
 // ---------- 2. Règles ----------
 

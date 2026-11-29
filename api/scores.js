@@ -74,24 +74,25 @@ async function enregistrer(req, res) {
     return envoyer(res, 429, { error: "Doucement ! Réessaie dans quelques secondes." });
   }
 
-  // Un meilleur score par prénom et par téléphone : plusieurs invités peuvent jouer
-  // sur le même téléphone. "ilike" sans joker = même prénom, majuscules ignorées.
-  const [existant] = await supabase(`scores?${joueur}&name=ilike.${encodeURIComponent(name)}&select=id,score`);
+  // Chaque partie est une ligne du classement. On regarde seulement l'ancien record de ce
+  // prénom sur ce téléphone pour dire "nouveau record" ("ilike" sans joker = majuscules ignorées).
+  const [precedent] = await supabase(
+    `scores?${joueur}&name=ilike.${encodeURIComponent(name)}&select=id,score&order=score.desc&limit=1`);
   const maintenant = new Date().toISOString();
-  let best = score;
-  let record = true;
-  if (!existant) {
+  const record = !precedent || score > precedent.score;
+  const best = precedent ? Math.max(precedent.score, score) : score;
+  try {
     await supabase("scores", "POST", { player_id: playerId, name, score, details, last_submit_at: maintenant });
-  } else if (score > existant.score) {
-    await supabase(`scores?id=eq.${existant.id}`, "PATCH", { name, score, details, updated_at: maintenant, last_submit_at: maintenant });
-  } else {
-    best = existant.score;
-    record = false;
-    await supabase(`scores?id=eq.${existant.id}`, "PATCH", { last_submit_at: maintenant });
+  } catch (err) {
+    // Base pas encore migrée (index unique par prénom) : on garde alors le meilleur score.
+    if (err.statut !== 409 || !precedent) throw err;
+    const maj = record ? { score, details, updated_at: maintenant, last_submit_at: maintenant } : { last_submit_at: maintenant };
+    await supabase(`scores?id=eq.${precedent.id}`, "PATCH", maj);
   }
 
-  const rank = (await compter(`scores?select=id&score=gt.${best}`)) + 1;
-  return envoyer(res, 200, { ok: true, rank, best, record });
+  // Rang de cette partie dans le classement
+  const rank = (await compter(`scores?select=id&score=gt.${score}`)) + 1;
+  return envoyer(res, 200, { ok: true, rank, score, best, record });
 }
 
 /** Supprime les caractères de contrôle et les espaces superflus, puis vérifie le format. */

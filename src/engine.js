@@ -39,7 +39,8 @@ const BANDE = 40;
 
 // Physique
 const GRAVITE = 900;
-const VITESSE_SAUT = 250;          // saut d'environ 35 de haut, 0,55 s en l'air
+const VITESSE_SAUT = 280;          // saut d'environ 44 de haut, 0,62 s en l'air
+const HAUTEUR_FRANCHIE = 16;       // hauteur à dépasser pour passer au-dessus d'un grand obstacle
 const VITESSE_LATERALE = VOIE / 0.12;
 const TAMPON_SAUT = 0.12;
 const INVINCIBLE = 1.5;
@@ -111,8 +112,8 @@ function demarrerNiveau(partie, niveau) {
 
 /** Choisit le sprite de chaque motif : ceux du thème (ou de la section) à tour de rôle. */
 function attribuerSprites(niveau, theme) {
-  const bloquants = theme.obstacles.filter((s) => infoSprite(s).bloquant);
-  const aSauter = theme.obstacles.filter((s) => !infoSprite(s).bloquant);
+  const grands = theme.obstacles.filter((s) => infoSprite(s).grand);
+  const petits = theme.obstacles.filter((s) => !infoSprite(s).grand);
   const compteurs = { objet: 0, saut: 0, bloc: 0 };
   return niveau.motifs.map((m) => {
     let sprite = m.sprite;
@@ -121,8 +122,8 @@ function attribuerSprites(niveau, theme) {
       const liste = section?.objets || theme.objets;
       sprite = liste[compteurs.objet++ % liste.length];
     } else if (!sprite) {
-      const liste = m.bloquant ? (bloquants.length ? bloquants : aSauter) : (aSauter.length ? aSauter : bloquants);
-      sprite = liste[compteurs[m.bloquant ? "bloc" : "saut"]++ % liste.length];
+      const liste = m.grand ? (grands.length ? grands : petits) : (petits.length ? petits : grands);
+      sprite = liste[compteurs[m.grand ? "bloc" : "saut"]++ % liste.length];
     }
     return { ...m, voie: m.voie ?? 0, sprite, pris: false, touche: false };
   });
@@ -286,11 +287,13 @@ function collisions(partie) {
     if (e.type === "objet") {
       const bas = hauteurObjet(e);
       const haut = bas + t.h;
-      if (j.y < haut && j.y + hJoueur > bas + 4) ramasser(partie, e, haut);
+      // Au sol : on le prend en passant. En l'air : dès qu'on saute dans sa voie (même par-dessus).
+      const touche = e.y ? j.y > 6 : j.y < haut && j.y + hJoueur > bas + 4;
+      if (touche) ramasser(partie, e, haut);
       if (partie.phase !== "course") return;
     } else {
-      const bloquant = infoSprite(e.sprite).bloquant;
-      if ((bloquant || j.y < t.h - 3) && j.invincible <= 0) choc(partie, e, t);
+      // Tous les obstacles se sautent : on passe au-dessus dès qu'on est assez haut
+      if (j.y < Math.min(t.h, HAUTEUR_FRANCHIE) - 3 && j.invincible <= 0) choc(partie, e, t);
     }
   }
 }

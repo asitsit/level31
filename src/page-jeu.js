@@ -101,8 +101,8 @@ async function enregistrer(ev) {
   if (r.ok) {
     const rang = r.rank === 1 ? "1er" : `${r.rank}e`;
     message.textContent = r.record
-      ? `Nouveau record pour ${nom} : ${r.best} pts, ${rang} du classement !`
-      : `Enregistré. Le record de ${nom} reste ${r.best} pts (${rang}).`;
+      ? `Nouveau record pour ${nom} : ${r.score} pts, ${rang} du classement !`
+      : `Partie enregistrée : ${r.score} pts, ${rang} du classement. Le record de ${nom} reste ${r.best} pts.`;
     bouton.hidden = true;
     champ.disabled = true;
     $("#btn-voir").hidden = false;

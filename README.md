@@ -93,7 +93,7 @@ Le score maximum théorique est calculé dans `scoring.js` à partir des donnée
 - Victoire (6 niveaux terminés) : écran "LEVEL 31 COMPLETE" avec feux d'artifice en pixels, détail du score.
 - Défaite (0 vie) : écran "GAME OVER", score partiel, possibilité d'enregistrer ou de rejouer.
 - Dans les deux cas : saisie du prénom (12 caractères max, lettres, chiffres, espaces, tirets et accents autorisés), bouton enregistrer, bouton rejouer.
-- Le nombre de parties n'est pas limité. Le classement garde le meilleur score de chaque prénom sur chaque téléphone : plusieurs invités peuvent jouer sur le même téléphone, chacun avec son prénom. La pop-up indique si le score est un nouveau record ou si l'ancien record reste.
+- Le nombre de parties n'est pas limité. Chaque partie enregistrée est une ligne du classement (un même prénom peut donc apparaître plusieurs fois dans le top 10). La pop-up indique le rang de la partie et si c'est un nouveau record pour ce prénom sur ce téléphone.
 
 ## 5. Les 6 niveaux
 
@@ -130,7 +130,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
   1. Comment s'écrit le nom de la ville où il a grandi ? (confirmé : Montsoult, avec un L et un T)
      - ✓ MONTSOULT / MONTSOU / MONSOULT
   2. Quel était son doudou ?
-     - ✓ Un morceau de pyjama bleu / Un torchon / Une écharpe
+     - ✓ Un morceau de pyjama / Un torchon / Une écharpe
   3. Qu'est-ce qu'il mangeait en quantité industrielle ?
      - ✓ Des bonbons / Des brocolis / Des endives
 
@@ -152,7 +152,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **À ramasser** : bonnes notes (20/20), lunettes.
 - **Obstacles** : les profs (qui interrogent à l'oral, "colle", à esquiver), piles de polycopiés et réveils (à sauter).
 - **Décor** : un train de banlieue (inspiré des rames de la ligne H, sans le nommer) passe derrière les fenêtres de la classe.
-- **Carte souvenir** : "Niveau 3 terminé : MPSI puis PSI, un DM de maths à la fois."
+- **Carte souvenir** : "Niveau 3 terminé : logarithme et exponentielle, la liberté au bout du couloir."
 - **Questions (pool de 3)** :
   1. Quelle est sa pire note à un DM de maths ?
      - ✓ 2 sur 20 / 1 sur 20 / 3 sur 20
@@ -168,7 +168,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **Obstacles** : flaques de vomi et cônes de chantier (à sauter), fêtards (à esquiver).
 - **Décor** : scène de soirée (DJ, enceintes, faisceaux de lumière, public), lion doré sur un socle.
 - **Personnage** : en teddy bleu marine à manches grises.
-- **Carte souvenir** `[À VALIDER]` : "Niveau 4 terminé : un teddy, une Kronenbourg et deux présidences (BDE et WEI). NAYTO est entré dans la légende."
+- **Carte souvenir** : "Niveau 4 terminé : un teddy, une Kronenbourg et les copains !"
 - **Questions (pool de 3)** :
   1. Quel était son surnom à Centrale Lyon ?
      - ✓ NAYTO / NAITO / NETTO
@@ -208,7 +208,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **Décor par destination** : jeepney qui longe la plage (Philippines), voiliers (Guadeloupe), Piton de la Fournaise qui fume (La Réunion). Un bandeau annonce chaque changement de destination.
 - **Personnage** : lunettes de soleil, chemise à motifs colorés.
 - **Questions** : aucune.
-- **Carte souvenir** : "Niveau 31 : Philippines, Guadeloupe, La Réunion. Maintenant, le vrai trophée, c'est le bar."
+- **Carte souvenir** : "Niveau 31 : maintenant, le vrai trophée, c'est le bar."
 - **Fin** : panneau "LEVEL 31 COMPLETE", feux d'artifice.
 
 ### Carte de début de niveau
@@ -316,7 +316,7 @@ create index if not exists scores_score_idx on public.scores (score desc);
 alter table public.scores enable row level security;
 ```
 
-`player_id` est un identifiant aléatoire généré une fois dans le navigateur (`localStorage`). Le meilleur score est gardé par couple (téléphone, prénom), sans tenir compte des majuscules : deux invités qui ont le même prénom sur deux téléphones restent distincts, et deux invités sur un même téléphone aussi.
+`player_id` est un identifiant aléatoire généré une fois dans le navigateur (`localStorage`). Il sert à limiter la fréquence des envois et à dire "nouveau record" pour un prénom sur un téléphone (majuscules ignorées). Chaque partie est enregistrée.
 
 ### 6.4 API
 
@@ -333,9 +333,9 @@ alter table public.scores enable row level security;
   4. `score` : entier entre 0 et le maximum théorique (valeur codée dans l'API, doit rester synchronisée avec `scoring.js`).
   5. `details` : objet de taille limitée (par exemple moins de 1 Ko).
   6. Limite de fréquence simple : 1 envoi par `playerId` toutes les 5 secondes.
-- Action : si ce prénom n'a pas encore de score sur ce téléphone, insertion. Sinon, mise à jour uniquement si le nouveau score est supérieur à l'ancien.
-- Réponse enrichie : `record` indique si le score envoyé est un nouveau record.
-- Réponse : `{ ok: true, rank, best }`.
+- Action : insertion d'une ligne par partie.
+- Réponse : `{ ok, rank, score, best, record }` : rang de cette partie, meilleur score du prénom sur ce téléphone, et `record` si cette partie le bat.
+
 
 **Variables d'environnement Vercel** (jamais dans le code ni dans le dépôt) :
 ```

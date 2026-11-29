@@ -18,10 +18,10 @@ alter table public.scores add column if not exists last_submit_at timestamptz no
 
 create index if not exists scores_score_idx on public.scores (score desc);
 
--- Un meilleur score par prénom et par téléphone (plusieurs invités peuvent jouer
--- sur le même téléphone). La contrainte "un seul score par téléphone" est retirée.
+-- Chaque partie est une ligne du classement : pas de contrainte d'unicité par joueur.
 alter table public.scores drop constraint if exists scores_player_id_key;
-create unique index if not exists scores_joueur_prenom_idx on public.scores (player_id, lower(name));
+drop index if exists public.scores_joueur_prenom_idx;
+create index if not exists scores_joueur_idx on public.scores (player_id, last_submit_at desc);
 
 -- Sécurité : aucune politique publique. Seule la clé service_role (API) peut lire et écrire.
 alter table public.scores enable row level security;

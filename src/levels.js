@@ -5,14 +5,14 @@
 // - x       : distance sur la piste (triés par x croissant) ;
 // - voie    : -1 gauche, 0 milieu, 1 droite ;
 // - y       : objets seulement, 0 au sol, 1 en l'air (il faut sauter) ;
-// - bloquant: obstacle à esquiver (personne, parasol), sinon obstacle à sauter ;
+// - grand   : grand obstacle (personne, parasol), sinon petit ; tous se sautent ;
 // - sprite  : optionnel, sinon les objets et obstacles du thème sont pris à tour de rôle.
 //
 // Pour écrire vite un niveau, programme() lit une suite de figures, espacées de `ecart` :
 //   L0:3   3 objets à la suite dans la voie 0       A1   objet en l'air dans la voie 1
-//   S-1    obstacle à sauter dans la voie -1        T0   obstacle à sauter + objet en l'air au-dessus
-//   B1     obstacle à esquiver dans la voie 1       H    haie : à sauter sur les 3 voies + objet en l'air au milieu
-//   P0     passage : à esquiver sur les 2 autres voies, objet dans la voie 0
+//   S-1    petit obstacle dans la voie -1           T0   petit obstacle + objet en l'air au-dessus
+//   B1     grand obstacle dans la voie 1            H    haie : obstacles sur les 3 voies + objet en l'air au milieu
+//   P0     passage : grands obstacles sur les 2 autres voies, objet dans la voie 0
 //   Des figures reliées par "+" sont au même endroit : "B-1+S0+L1:1".
 // Tout est fixe (pas de hasard) : le score maximum est calculable.
 
@@ -28,8 +28,8 @@ function figure(code, x, pas) {
     case "A": return [{ x, type: "objet", voie, y: 1 }];
     case "S": return [{ x, type: "obstacle", voie }];
     case "T": return [{ x, type: "obstacle", voie }, { x, type: "objet", voie, y: 1 }];
-    case "B": return [{ x, type: "obstacle", voie, bloquant: true }];
-    case "P": return [...VOIES.filter((w) => w !== voie).map((w) => ({ x, type: "obstacle", voie: w, bloquant: true })),
+    case "B": return [{ x, type: "obstacle", voie, grand: true }];
+    case "P": return [...VOIES.filter((w) => w !== voie).map((w) => ({ x, type: "obstacle", voie: w, grand: true })),
       { x, type: "objet", voie, y: 0 }];
     case "H": return [...VOIES.map((w) => ({ x, type: "obstacle", voie: w })), { x, type: "objet", voie: 0, y: 1 }];
   }
@@ -110,7 +110,7 @@ export const LEVELS = [
     carteSouvenir: "Niveau 1 terminé : doudou récupéré, bonbons engloutis. Les dents s'en souviennent encore.",
     questions: [
       { q: "Comment s'écrit le nom de la ville où il a grandi ?", reponses: ["MONTSOULT", "MONTSOU", "MONSOULT"], bonne: 0 },
-      { q: "Quel était son doudou ?", reponses: ["Un morceau de pyjama bleu", "Un torchon", "Une écharpe"], bonne: 0 },
+      { q: "Quel était son doudou ?", reponses: ["Un morceau de pyjama", "Un torchon", "Une écharpe"], bonne: 0 },
       { q: "Qu'est-ce qu'il mangeait en quantité industrielle ?", reponses: ["Des bonbons", "Des brocolis", "Des endives"], bonne: 0 },
     ],
   },
@@ -133,7 +133,7 @@ export const LEVELS = [
     vitesse: 170,
     longueur: longueurPour(motifs3),
     motifs: motifs3,
-    carteSouvenir: "Niveau 3 terminé : MPSI puis PSI, un DM de maths à la fois.",
+    carteSouvenir: "Niveau 3 terminé : logarithme et exponentielle, la liberté au bout du couloir.",
     questions: [
       { q: "Quelle est sa pire note à un DM de maths ?", reponses: ["2 sur 20", "1 sur 20", "3 sur 20"], bonne: 0 },
       { q: "Quel a été son parcours en prépa ?", reponses: ["MPSI puis PSI", "MPSI puis MP", "PCSI puis PSI"], bonne: 0 },
@@ -146,8 +146,7 @@ export const LEVELS = [
     vitesse: 180,
     longueur: longueurPour(motifs4),
     motifs: motifs4,
-    // [À VALIDER] version avec les présidences
-    carteSouvenir: "Niveau 4 terminé : un teddy, une Kronenbourg et deux présidences (BDE et WEI). NAYTO est entré dans la légende.",
+    carteSouvenir: "Niveau 4 terminé : un teddy, une Kronenbourg et les copains !",
     questions: [
       { q: "Quel était son surnom à Centrale Lyon ?", reponses: ["NAYTO", "NAITO", "NETTO"], bonne: 0 },
       { q: "Quelle bière revient le plus dans ses souvenirs ?", reponses: ["Une Kronenbourg", "Une tisane", "Un jus d'orange tiède"], bonne: 0 },
@@ -174,7 +173,7 @@ export const LEVELS = [
     vitesse: 200,
     longueur: longueurPour(motifs6),
     motifs: motifs6,
-    carteSouvenir: "Niveau 31 : Philippines, Guadeloupe, La Réunion. Maintenant, le vrai trophée, c'est le bar.",
+    carteSouvenir: "Niveau 31 : maintenant, le vrai trophée, c'est le bar.",
     questions: [],
   },
   {

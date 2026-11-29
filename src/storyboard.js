@@ -102,7 +102,7 @@ function planche(ctx, cle) {
 
   texte(ctx, "À ÉVITER", 12, y, 7, "#FF2E88");
   y += 14;
-  y += grille(ctx, t.obstacles, y, { taille: 3, legende: (s) => `${infoSprite(s).nom} (${infoSprite(s).bloquant ? "esquive" : "saute"})` });
+  y += grille(ctx, t.obstacles, y, { taille: 3, legende: (s) => infoSprite(s).nom });
 
   texte(ctx, "DÉCOR", 12, y, 7, "#2EF2FF");
   y += 14;

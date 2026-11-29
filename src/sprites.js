@@ -1,14 +1,14 @@
 // Sprites en pixel art, dessinés en code avec src/pixel.js (aucune image, aucun logo).
 // Chaque sprite : taille en pixels, échelle dans le monde du jeu (unités par pixel),
-// nom affiché sur les cartes de niveau, et "bloquant" pour les obstacles qu'on ne
-// peut pas sauter (il faut changer de voie).
+// nom affiché sur les cartes de niveau, et "grand" pour les grands obstacles
+// (personnes, parasol). Tous les obstacles se sautent.
 
 import { Pixels, rampe } from "./pixel.js";
 
 const DEF = {};
 
 function def(id, l, h, opts, dessin) {
-  DEF[id] = { l, h, echelle: opts.echelle ?? 1, nom: opts.nom ?? id, bloquant: !!opts.bloquant, dessin };
+  DEF[id] = { l, h, echelle: opts.echelle ?? 1, nom: opts.nom ?? id, grand: !!opts.grand, dessin };
 }
 
 export function infoSprite(id) {
@@ -527,7 +527,7 @@ def("ballon", 18, 18, { echelle: 0.9, nom: "Ballon" }, (p) => {
   p.contour();
 });
 
-def("parent", 20, 40, { echelle: 1.05, nom: "Parent fâché", bloquant: true }, (p) => {
+def("parent", 20, 40, { echelle: 1.05, nom: "Parent fâché", grand: true }, (p) => {
   bulle(p, 3, 1, 14, 8, () => {
     p.rect(9, 3, 2, 3, "#D32F2F"); p.rect(9, 7, 2, 1, "#D32F2F");
     p.rect(5, 3, 2, 3, "#D32F2F"); p.rect(5, 7, 2, 1, "#D32F2F");
@@ -551,7 +551,7 @@ def("coupure", 20, 28, { echelle: 1, nom: "Plus de Wi-Fi" }, (p) => {
   p.contour();
 });
 
-def("prof", 20, 40, { echelle: 1.05, nom: "Prof (colle)", bloquant: true }, (p) => {
+def("prof", 20, 40, { echelle: 1.05, nom: "Prof (colle)", grand: true }, (p) => {
   bulle(p, 2, 1, 14, 8, () => {
     p.rect(8, 3, 3, 1, "#3A3D48"); p.set(10, 4, "#3A3D48"); p.set(9, 5, "#3A3D48"); p.set(9, 7, "#3A3D48");
   });
@@ -578,7 +578,7 @@ def("vomi", 28, 9, { echelle: 0.9, nom: "Flaque de vomi" }, (p) => {
   p.contour();
 });
 
-def("participant", 20, 40, { echelle: 1.05, nom: "Bras croisés", bloquant: true }, (p) => {
+def("participant", 20, 40, { echelle: 1.05, nom: "Bras croisés", grand: true }, (p) => {
   bulle(p, 2, 1, 16, 8, () => {
     for (const x of [6, 10, 14]) p.rect(x - 1, 4, 2, 2, "#3A3D48");
   });
@@ -619,7 +619,7 @@ def("vague", 26, 18, { echelle: 0.95, nom: "Vague" }, (p) => {
   p.contour();
 });
 
-def("parasol", 24, 34, { echelle: 1, nom: "Parasol", bloquant: true }, (p) => {
+def("parasol", 24, 34, { echelle: 1, nom: "Parasol", grand: true }, (p) => {
   p.cylindre(11, 10, 2, 23, "#E6E0D2");
   p.boule(12, 11, 11, 9, "#FF2E88");
   for (let y = 11; y < 34; y++) for (let x = 0; x < 24; x++) if (y > 11 && !(x >= 11 && x <= 12)) p.effacer(x, y);
@@ -803,7 +803,7 @@ def("cone", 18, 22, { echelle: 0.9, nom: "Cône" }, (p) => {
   p.contour();
 });
 
-def("fetard", 20, 40, { echelle: 1.05, nom: "Fêtard", bloquant: true }, (p) => {
+def("fetard", 20, 40, { echelle: 1.05, nom: "Fêtard", grand: true }, (p) => {
   bulle(p, 3, 1, 14, 8, () => {
     p.rect(10, 3, 1, 4, "#3A3D48"); p.rect(8, 6, 2, 2, "#3A3D48"); p.rect(11, 3, 2, 1, "#3A3D48"); // note de musique
   });
