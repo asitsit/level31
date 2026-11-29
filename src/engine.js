@@ -504,6 +504,7 @@ function dessinerEntite(ctx, partie, e, dz, camX) {
   if (e.type === "objet") {
     const flottement = Math.sin(partie.temps * 4 + e.x) * 2;
     ombre(ctx, x, dz, camX, largeur * 0.8, 0.2);
+    if (e.bague) halo(ctx, x, hauteurObjet(e) + 8 + flottement, dz, camX, partie.temps);
     spriteMonde(ctx, e.sprite, x, hauteurObjet(e) + flottement, dz, camX);
   } else if (e.touche) {
     // Obstacle percuté : il bascule sur le côté et s'efface
@@ -517,6 +518,23 @@ function dessinerEntite(ctx, partie, e, dz, camX) {
     spriteMonde(ctx, e.sprite, x, 0, dz, camX);
   }
   ctx.restore();
+}
+
+/** Halo doré qui pulse autour de la bague, visible de loin. */
+function halo(ctx, x, y, dz, camX, temps) {
+  const p = projeter(x, y, dz, camX);
+  if (!p) return;
+  const r = Math.max(6, (16 + Math.sin(temps * 5) * 3) * p.s);
+  const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.8);
+  g.addColorStop(0, "rgba(255, 240, 150, .85)");
+  g.addColorStop(1, "rgba(255, 230, 0, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(p.x - r * 2, p.y - r * 2, r * 4, r * 4);
+  ctx.fillStyle = "#FFFFFF";
+  for (let i = 0; i < 4; i++) {
+    const a = temps * 2 + (i * Math.PI) / 2;
+    ctx.fillRect(Math.round(p.x + Math.cos(a) * r * 1.3), Math.round(p.y + Math.sin(a) * r * 1.3), 2, 2);
+  }
 }
 
 function ajouterDecorLateral(ctx, partie, camX, elements) {

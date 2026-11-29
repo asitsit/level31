@@ -1,7 +1,7 @@
 // Données des niveaux. Pour changer le contenu du jeu, on ne touche que ce fichier
 // (et src/themes.js pour l'habillage : personnage, décor, objets, obstacles).
 //
-// Un motif : { x, type, voie, y, bloquant, sprite, bague }
+// Un motif : { x, type, voie, y, grand, sprite, bague }
 // - x       : distance sur la piste (triés par x croissant) ;
 // - voie    : -1 gauche, 0 milieu, 1 droite ;
 // - y       : objets seulement, 0 au sol, 1 en l'air (il faut sauter) ;
@@ -13,13 +13,14 @@
 //   S-1    petit obstacle dans la voie -1           T0   petit obstacle + objet en l'air au-dessus
 //   B1     grand obstacle dans la voie 1            H    haie : obstacles sur les 3 voies + objet en l'air au milieu
 //   P0     passage : grands obstacles sur les 2 autres voies, objet dans la voie 0
+//   R0     la bague (niveau 5), seule dans sa voie
 //   Des figures reliées par "+" sont au même endroit : "B-1+S0+L1:1".
 // Tout est fixe (pas de hasard) : le score maximum est calculable.
 
 const VOIES = [-1, 0, 1];
 
 function figure(code, x, pas) {
-  const m = /^([LASTBPH])(-?\d)?(?::(\d+))?$/.exec(code);
+  const m = /^([LASTBPHR])(-?\d)?(?::(\d+))?$/.exec(code);
   if (!m) throw new Error(`Figure inconnue : ${code}`);
   const [, lettre, v, n] = m;
   const voie = Number(v ?? 0);
@@ -31,6 +32,7 @@ function figure(code, x, pas) {
     case "B": return [{ x, type: "obstacle", voie, grand: true }];
     case "P": return [...VOIES.filter((w) => w !== voie).map((w) => ({ x, type: "obstacle", voie: w, grand: true })),
       { x, type: "objet", voie, y: 0 }];
+    case "R": return [{ x, type: "objet", voie, y: 0, sprite: "bague", bague: true }];
     case "H": return [...VOIES.map((w) => ({ x, type: "obstacle", voie: w })), { x, type: "objet", voie: 0, y: 1 }];
   }
 }
@@ -85,13 +87,11 @@ const motifs4 = programme(
   "L0:3 S0+S1 L-1:3 P0 L0:2 H L1:3 B1+S0 L-1:2 T-1 P1 L1:2 H L0:3 P1 L1:2 T1 P-1 L-1:3 S-1+S0 L0:2",
   { ecart: 160 });
 
-// Niveau 5 : la bague est posée juste après un passage, dans la voie opposée.
-const motifs5 = [
-  ...programme(
-    "L0:3 S0 L1:3 P1 L-1:2 B-1+S1 L0:3 H L-1:3 P-1 L1:2 T1 P-1 L0:2 S0+S1 L-1:3 P0 L0:2 T0 L1:2",
-    { ecart: 155 }),
-  { x: 2440, type: "objet", voie: 1, y: 0, sprite: "bague", bague: true },
-].sort((a, b) => a.x - b.x);
+// Niveau 5 : la bague (R0) a sa propre place, dans la voie du milieu, sans obstacle juste
+// avant ni juste après dans sa voie : on la voit arriver de loin.
+const motifs5 = programme(
+  "L0:3 S0 L1:3 R0 P1 L-1:2 B-1+S1 L0:3 H L-1:3 P-1 L1:2 T1 P-1 L0:2 S0+S1 L-1:3 P0 L0:2 T0 L1:2",
+  { ecart: 155 });
 
 const motifs6 = programme(
   "L0:3 S0 L1:3 T1 P0 L0:2 H L-1:3 B-1+S0 L1:2 T1 P1 L1:2 S0+S1 L-1:3 P-1 L-1:2 H L0:3 B0+S1+L-1:1 L-1:2 T-1 P0 L0:3 H L1:2",

@@ -191,7 +191,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
   3. `[À TROUVER]` Un autre fait vrai sur le métier (voir section 11).
 
 #### Bonus du niveau 5 : la bague (mini-niveau mariage)
-- **Déclencheur** : une bague est posée sur le sol à un endroit précis du niveau 5. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
+- **Déclencheur** : une bague est posée sur le sol du niveau 5, dans la voie du milieu, sans obstacle juste avant ni juste après dans sa voie, avec un halo doré qui la rend visible de loin. Si le joueur la ramasse, un portail (tuyau ou porte, façon Mario) s'ouvre. Il n'y a pas de question dans ce bonus.
 - **Transformation** : en touchant la bague, le personnage se transforme en **la mariée** : une femme blonde en robe blanche (sprite à part). Elle remplace le personnage pour toute la durée du bonus.
 - **Mini-niveau** : environ 8 secondes de course en Provence, fin de journée aux tons orangés. Décor : collines du Luberon, village ocre aux volets bleus, mairie provençale avec campanile, rangs de lavande, cyprès et oliviers. À ramasser : confettis et bouteilles de champagne (10 objets). Aucun obstacle, aucune vie perdue. Pétales de lavande qui tombent, cigales sur les oliviers ; à l'arrivée, le marié attend devant la mairie et la mariée lance le bouquet.
 - **Arrivée** : la mariée arrive devant une mairie où attend un personnage en **costard vert** (le marié). Petite animation de 2 secondes (cœurs, confettis).
