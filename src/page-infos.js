@@ -74,7 +74,9 @@ async function repondre(ev) {
 
 remplirConfig();
 sceneDiscrete();
-$("#btn-maps").href = CONFIG.BAR_MAPS_URL;
+// Bouton "Itinéraire" : caché tant que le lien n'est pas renseigné dans config.js
+if (CONFIG.BAR_MAPS_URL.startsWith("[")) $("#btn-maps").hidden = true;
+else $("#btn-maps").href = CONFIG.BAR_MAPS_URL;
 $("#btn-ics").addEventListener("click", telechargerIcs);
 $("#reponse-nom").value = localStorage.getItem(CLE_PRENOM) || "";
 $("#form-reponse").addEventListener("submit", repondre);

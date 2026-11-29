@@ -43,7 +43,7 @@ export function contenuIcs() {
     ...dates,
     `SUMMARY:${echapper(`LEVEL 31 : les 31 ans de ${CONFIG.PRENOM}`)}`,
     `LOCATION:${echapper(`${CONFIG.BAR_NOM}, ${CONFIG.BAR_ADRESSE}`)}`,
-    `DESCRIPTION:${echapper(`Soirée au ${CONFIG.BAR_NOM}. Itinéraire : ${CONFIG.BAR_MAPS_URL}`)}`,
+    `DESCRIPTION:${echapper(CONFIG.BAR_MAPS_URL.startsWith("[") ? "Lieu bientôt annoncé sur le site." : `Itinéraire : ${CONFIG.BAR_MAPS_URL}`)}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];
