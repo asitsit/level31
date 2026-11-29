@@ -116,9 +116,8 @@ h2 { font-size: 14px; color: var(--cyan); text-transform: uppercase; }
     0 0 28px rgba(255, 230, 0, .55);
 }
 
-.prenom, .date { position: relative; text-shadow: 0 2px 0 var(--fond), 0 0 10px var(--fond), 0 0 18px var(--fond); }
-.prenom { margin: 3vh 0 0; font-size: 30px; }
-.date { margin: 0; color: var(--cyan); }
+.date { position: relative; text-shadow: 0 2px 0 var(--fond), 0 0 10px var(--fond), 0 0 18px var(--fond); }
+.date { margin: 3vh 0 0; font-size: 24px; color: var(--cyan); }
 
 .menu {
   margin-top: auto;

@@ -2,7 +2,6 @@
 // Ce fichier est public (lu par le navigateur et par l'API) : aucune clé secrète ici.
 
 export const CONFIG = {
-  PRENOM: "[PRÉNOM]",
   DATE_TEXTE: "Mardi 15 décembre 2026",
   DATE_ISO: "2026-12-15",          // jour de la soirée, pour le fichier calendrier
   HEURE: "19h",                   // format "19h30" : sinon l'événement calendrier dure toute la journée

@@ -41,7 +41,7 @@ export function contenuIcs() {
     `UID:level31-${jour}@level31`,
     `DTSTAMP:${formatIcs(new Date())}`,
     ...dates,
-    `SUMMARY:${echapper(`LEVEL 31 : les 31 ans de ${CONFIG.PRENOM}`)}`,
+    `SUMMARY:${echapper("LEVEL 31 : la soirée des 31 ans")}`,
     `LOCATION:${echapper(`${CONFIG.BAR_NOM}, ${CONFIG.BAR_ADRESSE}`)}`,
     `DESCRIPTION:${echapper(CONFIG.BAR_MAPS_URL.startsWith("[") ? "Lieu bientôt annoncé sur le site." : `Itinéraire : ${CONFIG.BAR_MAPS_URL}`)}`,
     "END:VEVENT",

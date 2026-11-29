@@ -27,7 +27,6 @@ Ce fichier est la source de vérité du projet. Il décrit quoi construire, dans
 Ces valeurs sont centralisées dans un seul fichier `config.js` pour ne rien chercher ailleurs.
 
 ```
-PRENOM      = "[PRÉNOM]"
 DATE_TEXTE  = "Mardi 15 décembre 2026"
 HEURE       = "[HEURE]"
 BAR_NOM     = "[NOM DU BAR]"
@@ -41,7 +40,7 @@ CLOTURE_ISO = "2026-12-15T18:00:00+01:00"
 
 Trois pages, sans framework.
 
-1. **Accueil** (`index.html`) : un seul écran, sans scroll. "LEVEL 31", prénom, date, décor rétro en perspective, et 2 gros boutons :
+1. **Accueil** (`index.html`) : un seul écran, sans scroll. "LEVEL 31", date, décor rétro en perspective, et 2 gros boutons :
    - **Infos de la soirée** : ouvre la page Infos ;
    - **Mini game** : ouvre la page Jeu.
 2. **Infos** (`infos.html`) : date, heure, lieu, bouton "Itinéraire", bouton "Ajouter au calendrier" (fichier `.ics` généré côté navigateur), réponse à l'invitation (prénom + "Je viens" / "Je ne viens pas", enregistrée en base, modifiable), liste des prénoms de ceux qui viennent et nombre de ceux qui ne viennent pas, lien vers le jeu. Lien WhatsApp facultatif, caché tant qu'il n'est pas renseigné dans `config.js`.
