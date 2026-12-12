@@ -6,7 +6,7 @@
   "description": "Mini-site et mini-jeu rétro pour un anniversaire",
   "scripts": {
     "dev": "vercel dev",
-    "static": "python -m http.server 8080",
+    "static": "python scripts/serveur.py",
     "check": "node scripts/check.js"
   },
   "engines": {

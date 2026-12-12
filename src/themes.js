@@ -64,4 +64,13 @@ export const THEMES = {
     objets: ["coco", "cocktail", "tipunch"],
     obstacles: ["crabe", "vague", "parasol"],
   },
+  // Mode infini, débloqué par un bouton à part sur la page du jeu
+  godzilla: {
+    titre: "LA VILLE ATTAQUÉE", lieu: "Mode infini",
+    personnage: "plage", decor: "godzilla",
+    palette: { ciel: "#8A2E2A", accent: "#2E8BFF", sol: "#2B2E38", solFonce: "#262931", route: "#3A3A4C", routeFonce: "#343445" },
+    decorLateral: { sprites: ["lampadaire", "feu"], periode: 100, echelle: 2.4 },
+    objets: ["sushi", "canette", "medaille"],
+    obstacles: ["barriere_police", "gravats", "trace_laser", "voiture_police"],
+  },
 };

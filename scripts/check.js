@@ -4,8 +4,8 @@
 // 2. Les règles : choc (vie perdue, recul), retour du bonus, joueur passif.
 // 3. Le nettoyage des prénoms de l'API.
 
-import { LEVELS } from "../src/levels.js";
-import { creerPartie, avancer, score, VOIE } from "../src/engine.js";
+import { LEVELS, GODZILLA } from "../src/levels.js";
+import { creerPartie, avancer, score, VOIE, vitesseActuelle, metres } from "../src/engine.js";
 import { scoreMaximum, VIES_DEPART } from "../src/scoring.js";
 import { infoSprite } from "../src/sprites.js";
 import { nettoyerNom } from "../api/scores.js";
@@ -53,7 +53,7 @@ function decider(partie) {
     if (!voieDangereuse(partie, j.voie + pas, 30) && !voieOccupee(partie, j.voie + pas)) entree[pas < 0 ? "gauche" : "droite"] = true;
   }
   // 2. Sauter quand un obstacle à sauter ou un objet en l'air arrive dans la voie
-  const avance = partie.niveau.vitesse * 0.27;
+  const avance = vitesseActuelle(partie) * 0.27;
   for (const e of partie.entites) {
     const dz = e.x - partie.distance;
     if (dz < 0 || dz > avance || e.pris || e.touche) continue;
@@ -110,6 +110,34 @@ console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min $
   const { partie: p, journal: j } = jouer({ sauteur: true });
   verifier(p.victoire && Object.keys(j.chocsParNiveau).length === 0,
     `tous les obstacles se sautent : sans changer de voie, 6 niveaux sans choc (${JSON.stringify(j.chocsParNiveau)})`);
+}
+
+// ---------- Mode infini (niveau Godzilla) ----------
+{
+  let graine = 7;
+  const alea = () => ((graine = (graine * 9301 + 49297) % 233280) / 233280);
+  const p = creerPartie([GODZILLA], { alea });
+  let maxEntites = 0;
+  let chocs = 0;
+  const impacts = { laser: 0, pied: 0 };
+  const quartiers = new Set();
+  for (let i = 0; i < 120 * 240 && p.phase !== "fin"; i++) {
+    const vies = p.vies;
+    const avant = new Set(p.evenements?.filter((e) => e.impact));
+    avancer(p, PAS, decider(p));
+    if (p.vies < vies) chocs++;
+    for (const e of p.evenements || []) if (e.impact && !avant.has(e)) impacts[e.type]++;
+    quartiers.add(p.quartier);
+    maxEntites = Math.max(maxEntites, p.entites.length);
+  }
+  verifier(impacts.laser > 5 && impacts.pied > 5, `Godzilla : le monstre attaque (${impacts.laser} lasers, ${impacts.pied} coups de pied)`);
+  verifier(p.viesMax === 1, "Godzilla : une seule vie");
+  verifier(quartiers.size === 4, `Godzilla : les 4 quartiers défilent (${[...quartiers].join(", ")})`);
+  console.log(`     Godzilla, 4 min de robot : ${metres(p.distance)} m, vitesse ${Math.round(vitesseActuelle(p))}, ${chocs} choc(s), ${score(p)} pts`);
+  verifier(p.phase === "course" && chocs === 0, "Godzilla : le robot court 4 minutes sans choc (tout reste franchissable)");
+  verifier(maxEntites < 120, `Godzilla : la piste se renouvelle sans s'accumuler (au plus ${maxEntites} éléments en mémoire)`);
+  verifier(vitesseActuelle(p) > GODZILLA.vitesse + 50, "Godzilla : la vitesse augmente avec la distance");
+  verifier(p.details.paliers > 0 && p.details.objets > 0, `Godzilla : points des objets (${p.details.objets}) et des paliers (${p.details.paliers})`);
 }
 
 // ---------- 2. Règles ----------

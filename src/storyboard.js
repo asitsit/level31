@@ -4,13 +4,14 @@
 // storyboard.html?theme=prepa n'affiche qu'un niveau (utile pour exporter en PNG).
 
 import { creerPartie, avancer, dessiner, L, H } from "./engine.js";
-import { LEVELS } from "./levels.js";
+import { LEVELS, GODZILLA } from "./levels.js";
 import { creerQuiz } from "./quiz.js";
 import { THEMES } from "./themes.js";
-import { dessinerSprite, tailleSprite, infoSprite } from "./sprites.js";
+import { dessinerSprite, tailleSprite, infoSprite, VARIANTES_KAIJU } from "./sprites.js";
+import { dessinerDecor, choisirKaiju } from "./decors.js";
 import { pourPolicePixel } from "./pixel.js";
 
-const IDS = { enfant: 1, college: 2, prepa: 3, teddy: 4, facilitateur: 5, mariage: "BONUS", plage: 6 };
+const IDS = { enfant: 1, college: 2, prepa: 3, teddy: 4, facilitateur: 5, mariage: "BONUS", plage: 6, godzilla: "GODZILLA" };
 
 /** Niveau de démonstration : objets et obstacles du thème répartis sur les 3 voies. */
 function niveauDemo(cle) {
@@ -114,7 +115,62 @@ async function principal() {
   const filtre = new URLSearchParams(location.search).get("theme");
   const racine = document.querySelector("#planches");
 
-  if (filtre === "souvenirs") {
+  if (filtre === "kaijus-gros") {
+    // Les 10 kaïjus seuls, grossis, gueule ouverte et plaques allumées
+    for (let i = 0; i < VARIANTES_KAIJU.length; i += 5) {
+      const rangee = document.createElement("section");
+      racine.appendChild(rangee);
+      for (let n = i; n < i + 5 && n < VARIANTES_KAIJU.length; n++) {
+        const c = document.createElement("canvas");
+        c.width = 360; c.height = 380;
+        c.style.width = "360px"; c.style.height = "380px";
+        rangee.appendChild(c);
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        const g = ctx.createLinearGradient(0, 0, 0, 380);
+        g.addColorStop(0, "#12061F"); g.addColorStop(1, "#5A2236");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 360, 380);
+        dessinerSprite(ctx, `kaiju_${n}_ouvert`, 56, 46, 2.1);
+        dessinerSprite(ctx, `kaiju_${n}_lueur`, 56, 46, 2.1);
+        texte(ctx, `${n + 1}. ${VARIANTES_KAIJU[n].nom.toUpperCase()}`, 10, 12, 9, "#FFE600");
+      }
+    }
+  } else if (filtre === "kaijus") {
+    // Les 10 propositions de kaïju, dans la scène, au moment du tir
+    for (let i = 0; i < VARIANTES_KAIJU.length; i += 5) {
+      const rangee = document.createElement("section");
+      racine.appendChild(rangee);
+      for (let n = i; n < i + 5 && n < VARIANTES_KAIJU.length; n++) {
+        const c = document.createElement("canvas");
+        c.width = 720; c.height = 520;
+        c.style.width = "360px"; c.style.height = "260px";
+        rangee.appendChild(c);
+        const ctx = c.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        choisirKaiju(n);
+        dessinerDecor(ctx, "godzilla", 250, 0, THEMES.godzilla.palette, 2.6);
+        ctx.fillStyle = "rgba(11, 11, 43, .8)";
+        ctx.fillRect(0, 0, 360, 22);
+        texte(ctx, `${n + 1}. ${VARIANTES_KAIJU[n].nom.toUpperCase()}`, 8, 7, 8, "#FFE600");
+      }
+    }
+    choisirKaiju(0);
+  } else if (filtre === "godzilla-jeu") {
+    // Le vrai mode infini : laser qui charge, laser qui tire, et plus loin quand ça va vite
+    const rangee = document.createElement("section");
+    racine.appendChild(rangee);
+    for (const [secondes, voie] of [[1.2, 0], [2.6, 1], [40, -1]]) {
+      let graine = 11;
+      const p = creerPartie([GODZILLA], { alea: () => ((graine = (graine * 9301 + 49297) % 233280) / 233280) });
+      avancer(p, 1 / 120, { saut: true });
+      p.vies = 99; // pour la photo : on traverse sans s'arrêter
+      for (let i = 0; i < secondes * 120; i++) avancer(p, 1 / 120, i === 60 ? { [voie < 0 ? "gauche" : "droite"]: voie !== 0 } : {});
+      p.vies = 3;
+      p.joueur.invincible = 0;
+      dessiner(canvas(rangee), p);
+    }
+  } else if (filtre === "souvenirs") {
     // Toutes les cartes de fin de niveau, dans l'ordre du jeu (le bonus après le niveau 5)
     const ordre = [1, 2, 3, 4, 5, "mariage", 6];
     for (let i = 0; i < ordre.length; i += 4) {

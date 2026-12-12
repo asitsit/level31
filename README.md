@@ -211,6 +211,15 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 - **Carte souvenir** : "Niveau 31 : maintenant, le vrai trophée, c'est le bar."
 - **Fin** : panneau "LEVEL 31 COMPLETE", feux d'artifice.
 
+### Niveau Godzilla (mode infini)
+- **Accès** : un bouton à part, "Lancer Godzilla", sur la page du jeu, sous `PRESS START`. Ouvert à tous.
+- **Principe** : course sans fin dans une ville attaquée. En fond, un grand kaïju debout (dessin original en pixel art, pas celui des films : sprites `kaiju_*` dans `sprites.js`) crache un laser par cycles de 6 secondes : ses pics s'allument, il tire en balayant les immeubles, explosion à l'impact, puis repos.
+- **Piste** : construite au fur et à mesure en enchaînant des tronçons tirés au hasard (mêmes figures que les niveaux, voir `GODZILLA` dans `levels.js`). La vitesse part de 180 et monte jusqu'à 320.
+- **Points** : +10 par objet, +100 tous les 200 m. 3 vies, même recul après un choc. Pas de quiz.
+- **À ramasser** : sushis, canettes, médailles. **À sauter** : barrières de police, gravats, traces de laser, voitures de police.
+- **Personnage** : le look "Level 31" (chemise à fleurs, lunettes de soleil).
+- **Score** : classement Godzilla en ligne, séparé du concours (table `godzilla`, API `/api/godzilla`), top 10 affiché dans la carte Godzilla. Chaque partie est une ligne. Pas de plafond fixe : le score doit rester plausible pour la distance parcourue. Le record du téléphone est aussi affiché.
+
 ### Carte de début de niveau
 
 Au début de chaque niveau, une carte s'affiche par-dessus le jeu jusqu'au premier toucher (8 secondes au maximum) : numéro et titre du niveau, portrait du personnage de face, ce qu'il faut ramasser, ce qu'il faut éviter (avec "SAUTE" ou "ESQUIVE" sous chaque obstacle). Les personnes et le parasol sont des obstacles "bloquants" : on ne peut pas les sauter, il faut changer de voie.
@@ -293,6 +302,7 @@ level31/
     _commun.js         // outils partagés (Supabase, prénoms) ; "_" = pas une route
     scores.js          // GET top 10, POST score
     reponses.js        // GET liste des réponses, POST "je viens / je ne viens pas"
+    godzilla.js        // GET top 10 Godzilla, POST une partie du mode infini
   supabase/
     schema.sql
   scripts/

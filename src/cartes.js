@@ -91,7 +91,7 @@ function rangeeIcones(ctx, sprites, y, hauteurIcone, sousTitre) {
 export function dessinerCarteIntro(ctx, niveau, temps = 0) {
   const theme = THEMES[niveau.theme];
   cadre(ctx, niveau.bonus === true ? "#FFE600" : "#2EF2FF");
-  texte(ctx, niveau.bonus === true ? "BONUS !" : `NIVEAU ${niveau.id}`, L / 2, 70, 18, "#FF2E88", "center");
+  texte(ctx, niveau.infini ? "GODZILLA" : niveau.bonus === true ? "BONUS !" : `NIVEAU ${niveau.id}`, L / 2, 70, 18, "#FF2E88", "center");
   texte(ctx, theme.titre, L / 2, 100, 10, "#2EF2FF", "center");
   texte(ctx, theme.lieu.toUpperCase(), L / 2, 118, 8, "#F4F4FF", "center");
 
@@ -113,6 +113,9 @@ export function dessinerCarteIntro(ctx, niveau, temps = 0) {
     dessinerSprite(ctx, theme.bonus.sprite, L / 2 - 90, y - 4, 1.6);
     texte(ctx, theme.bonus.texte, L / 2 + 10, y + 6, 9, "#FFE600", "center");
     texte(ctx, "+200 ET UN NIVEAU SECRET", L / 2 + 10, y + 22, 6, "#F4F4FF", "center");
+  } else if (niveau.infini) {
+    texte(ctx, "PAS DE FIN : VA LE PLUS LOIN POSSIBLE", L / 2, y + 2, 7, "#F4F4FF", "center");
+    texte(ctx, "UNE SEULE VIE !", L / 2, y + 20, 8, "#FF2E88", "center");
   } else if (niveau.id === 1) {
     texte(ctx, "GLISSE < >  CHANGER DE VOIE", L / 2, y + 2, 7, "#F4F4FF", "center");
     texte(ctx, "TOUCHE  SAUTER", L / 2, y + 20, 7, "#F4F4FF", "center");

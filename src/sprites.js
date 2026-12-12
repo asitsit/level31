@@ -8,7 +8,7 @@ import { Pixels, rampe } from "./pixel.js";
 const DEF = {};
 
 function def(id, l, h, opts, dessin) {
-  DEF[id] = { l, h, echelle: opts.echelle ?? 1, nom: opts.nom ?? id, grand: !!opts.grand, dessin };
+  DEF[id] = { l, h, echelle: opts.echelle ?? 1, nom: opts.nom ?? id, grand: !!opts.grand, sol: !!opts.sol, dessin };
 }
 
 export function infoSprite(id) {
@@ -868,6 +868,286 @@ def("jeepney", 42, 24, { nom: "Jeepney" }, (p) => {
   p.boite(36, 9, 5, 8, "#DCE1E8"); // calandre chrome
   p.rect(2, 9, 2, 6, "#FFE9A0");
   for (const x of [10, 31]) { p.boule(x, 19, 3.5, 3.5, "#2B2B33", { reflet: false }); p.set(x, 19, "#B0B6BF"); }
+  p.contour();
+});
+
+// ---------- Niveau Godzilla (mode infini) ----------
+
+// Objets à ramasser
+def("sushi", 20, 14, { echelle: 0.8, nom: "Sushi" }, (p) => {
+  p.boule(10, 9, 8, 4, "#F4F1E8", { plat: 0.4 });           // riz
+  p.boule(10, 6, 8.5, 3.5, "#FF8A4C");                        // saumon
+  p.recolorer((x, y) => (x + y) % 4 === 0 && y < 9, "#FF8A4C", "#FFC9A8"); // stries de gras
+  p.rect(8, 3, 4, 10, "#1F3A2A");                             // bande d'algue
+  p.rect(8, 3, 1, 10, "#2E5A3E");
+  p.contour();
+});
+
+def("canette", 12, 20, { echelle: 0.8, nom: "Canette" }, (p) => {
+  p.cylindre(2, 3, 8, 15, "#2EF2FF");
+  p.rect(3, 2, 6, 1, "#C9CED6"); p.rect(2, 18, 8, 1, "#9AA0A8");
+  p.ligne(4, 8, 7, 12, "#FFE600"); p.ligne(7, 8, 4, 13, "#FFE600"); // éclair générique
+  p.set(6, 1, "#9AA0A8");
+  p.contour();
+});
+
+def("medaille", 16, 24, { echelle: 0.8, nom: "Médaille" }, (p) => {
+  p.poly([[3, 1], [7, 1], [9, 11], [6, 11]], "#E53935");     // ruban
+  p.poly([[13, 1], [9, 1], [7, 11], [10, 11]], "#2C6BD6");
+  p.boule(8, 16, 6.5, 6.5, "#F5C518", { plat: 0.5 });
+  [[8, 12], [7, 14], [8, 14], [9, 14], [5, 15], [6, 15], [7, 15], [8, 15], [9, 15], [10, 15], [11, 15],
+    [7, 16], [8, 16], [9, 16], [6, 17], [7, 17], [9, 17], [10, 17]].forEach(([x, y]) => p.set(x, y, rampe("#F5C518").l));
+  p.contour();
+});
+
+// Obstacles (tous se sautent)
+def("barriere_police", 28, 18, { echelle: 0.9, nom: "Barrière" }, (p) => {
+  p.cylindre(3, 8, 2, 9, "#9AA0A8"); p.cylindre(23, 8, 2, 9, "#9AA0A8");
+  p.boite(1, 4, 26, 5, "#F4F4FF");
+  for (let x = 2; x < 27; x += 6) p.poly([[x, 4], [x + 3, 4], [x + 1, 9], [x - 2, 9]], "#1F4FB0");
+  p.rect(1, 15, 6, 2, "#3A3D48"); p.rect(21, 15, 6, 2, "#3A3D48");
+  p.boule(14, 2, 2, 1.6, "#2E8BFF");                          // gyrophare bleu
+  p.contour();
+  p.set(13, 1, "#BFE6FF");
+});
+
+def("voiture_police", 34, 24, { echelle: 1, nom: "Voiture", grand: true }, (p) => {
+  // Vue de l'arrière : caisse blanche et bleue, gyrophares rouge et bleu
+  p.boite(4, 4, 26, 8, "#F4F4FF");                            // habitacle
+  p.rect(7, 6, 20, 5, "#2B3A4A");                             // lunette arrière
+  p.rect(8, 6, 4, 2, "#5C6676");
+  p.boite(1, 11, 32, 9, "#F4F4FF");                           // carrosserie
+  p.rect(1, 14, 32, 2, "#1F4FB0");                            // bandeau bleu
+  p.rect(2, 12, 4, 2, "#E53935"); p.rect(28, 12, 4, 2, "#E53935"); // feux
+  p.rect(12, 17, 10, 2, "#FFE600");                           // plaque
+  p.rect(2, 20, 6, 3, "#15151C"); p.rect(26, 20, 6, 3, "#15151C"); // roues
+  p.boite(10, 1, 6, 3, "#E53935", { reflet: false }); p.boite(18, 1, 6, 3, "#2E8BFF", { reflet: false });
+  p.contour();
+});
+
+def("gravats", 26, 16, { echelle: 0.9, nom: "Gravats" }, (p) => {
+  const beton = "#9AA0A8";
+  p.boite(2, 8, 10, 7, beton); p.boite(10, 5, 9, 10, "#B0B6BF"); p.boite(17, 9, 8, 6, "#878D96");
+  p.poly([[6, 8], [11, 3], [13, 8]], "#C9CED6");
+  p.ligne(14, 1, 18, 7, "#8D5524"); p.ligne(20, 2, 21, 9, "#8D5524"); // fers à béton
+  p.contour();
+});
+
+// Dessinée à plat sur la route par le moteur (sol: true) ; le sprite ne sert qu'aux cartes.
+def("trace_laser", 30, 10, { echelle: 0.9, nom: "Trace laser", sol: true }, (p) => {
+  p.boule(15, 5, 14, 4, "#2B2B33", { plat: 0.7, reflet: false });
+  p.boule(15, 5, 10, 2.6, "#FF5A1F", { plat: 0.8 });
+  p.boule(15, 5, 6, 1.6, "#FFE600", { plat: 0.9 });
+  p.rect(13, 4, 4, 1, "#FFFFFF");
+  p.contour();
+});
+
+// Décor des bas-côtés
+def("feu", 12, 44, { nom: "Feu tricolore" }, (p) => {
+  p.cylindre(5, 14, 2, 28, "#3A3D48");
+  p.boite(3, 41, 6, 2, "#3A3D48", { reflet: false });
+  p.boite(2, 1, 8, 14, "#2B2E38", { reflet: false });
+  p.boule(6, 4, 2, 2, "#E53935"); p.boule(6, 8, 2, 2, "#5A4A20", { reflet: false }); p.boule(6, 12, 2, 2, "#1F4A2A", { reflet: false });
+  p.contour();
+});
+
+// ---------- Le kaïju du niveau Godzilla (dessin original, tourné vers la gauche) ----------
+// Silhouette dessinée en polygones, puis éclairée comme une scène : liseré lilas de la lune
+// (haut droite), reflets orange de l'incendie (bas gauche), écailles, ventre en plaques.
+// Dix variantes (VARIANTES_KAIJU) : taille de la tête, peau, plaques du dos, cornes, rayon.
+// Pour chaque variante n : sprites kaiju_n_ferme, kaiju_n_ouvert et kaiju_n_lueur.
+
+const KAIJU = { l: 124, h: 152 };
+
+export const VARIANTES_KAIJU = [
+  { nom: "Classique", tete: 0.72, peau: "#2E3C47", plaques: "pointes", lueur: "#2EF2FF", rayon: ["#2EF2FF", "#4FD8FF", "#BFFBFF"] },
+  { nom: "Obsidienne", tete: 0.66, peau: "#1F252B", plaques: "lames", lueur: "#6FF7FF", oeil: "#FFFFFF", rayon: ["#2EF2FF", "#8FF8FF", "#FFFFFF"] },
+  { nom: "Atomique violet", tete: 0.7, peau: "#3A3448", plaques: "cristaux", lueur: "#B57CFF", rayon: ["#8A4CFF", "#B57CFF", "#F0E0FF"] },
+  { nom: "Magma", tete: 0.7, peau: "#2A2220", plaques: "lames", lueur: "#FF8A1E", ventre: "#8A2A1A", oeil: "#FFB04D", rayon: ["#FF5A1F", "#FF8A1E", "#FFE08A"] },
+  { nom: "Toxique", tete: 0.68, peau: "#2B3A2A", plaques: "pointes", lueur: "#7CFF3A", oeil: "#D4FF5A", rayon: ["#4CD12A", "#7CFF3A", "#E6FFC8"] },
+  { nom: "Glacier", tete: 0.72, peau: "#4A5E6E", plaques: "cristaux", lueur: "#DDF6FF", rayon: ["#9ED8FF", "#CFEFFF", "#FFFFFF"] },
+  { nom: "Cornu", tete: 0.7, peau: "#30343A", plaques: "pointes", cornes: true, lueur: "#FF3B5C", oeil: "#FF3B2F", rayon: ["#E0203F", "#FF5A72", "#FFD6DE"] },
+  { nom: "Abysses", tete: 0.6, peau: "#1F2E44", plaques: "lames", grandeur: 1.6, lueur: "#2EF2FF", rayon: ["#1E88E5", "#4FD8FF", "#E0FFFF"] },
+  { nom: "Rouille", tete: 0.72, peau: "#3E3530", plaques: "cristaux", lueur: "#FFD36B", ventre: "#8A6A3A", rayon: ["#E0A020", "#FFD36B", "#FFF6C8"] },
+  { nom: "Néon rétro", tete: 0.66, peau: "#241C33", plaques: "lames", lueur: "#FF2E88", oeil: "#2EF2FF", rayon: ["#FF2E88", "#FF7AB6", "#FFE0F0"] },
+];
+
+const CORPS = [
+  [[4, 34], [10, 28], [22, 24], [34, 20], [46, 22], [54, 30], [56, 40], [48, 46], [30, 46], [14, 45], [4, 41]],        // tête
+  [[40, 30], [58, 36], [68, 54], [52, 68], [38, 50]],                                                                // cou
+  [[48, 52], [70, 46], [88, 60], [97, 86], [99, 110], [89, 125], [66, 127], [52, 112], [44, 88], [42, 68]],          // torse
+  [[48, 66], [60, 70], [54, 84], [42, 92], [34, 88], [43, 78]],                                                      // bras
+  [[57, 104], [84, 97], [95, 118], [85, 134], [77, 141], [82, 149], [50, 149], [55, 140], [60, 128], [53, 116]],     // jambe avant
+  [[86, 108], [104, 111], [109, 130], [101, 145], [113, 149], [88, 149], [92, 132], [84, 121]],                      // jambe arrière
+  [[92, 98], [108, 103], [119, 118], [122, 138], [118, 151], [108, 151], [111, 135], [103, 121], [90, 115]],         // queue
+];
+const MACHOIRE = {
+  fermee: [[6, 44], [30, 46], [46, 47], [46, 54], [26, 53], [10, 49]],
+  ouverte: [[10, 53], [32, 55], [46, 51], [46, 59], [28, 64], [12, 61]],
+};
+const BOUCHE = [8, 48];
+const ANCRE_TETE = [54, 44];   // la tête rétrécit vers ce point (la nuque)
+const DOS = [[44, 21, 9], [52, 25, 13], [60, 32, 16], [68, 42, 19], [78, 52, 21], [88, 62, 20], [95, 75, 18],
+  [100, 89, 15], [106, 101, 12], [112, 113, 9], [117, 125, 7]];
+
+/** Point de la tête après réduction. */
+function versTete(v, [x, y]) {
+  return [ANCRE_TETE[0] + (x - ANCRE_TETE[0]) * v.tete, ANCRE_TETE[1] + (y - ANCRE_TETE[1]) * v.tete];
+}
+
+/** Départ du rayon (en pixels du sprite) pour une variante. */
+export function boucheKaiju(n) {
+  return versTete(VARIANTES_KAIJU[n], BOUCHE);
+}
+
+function plaques(p, v, couleur, reduction = 1) {
+  const grandeur = v.grandeur || 1.3;
+  DOS.forEach(([x, y, h0], i) => {
+    if (i === 0 && v.tete < 0.75) return; // la première plaque gênerait une petite tête
+    const h = h0 * grandeur;
+    let formes;
+    if (v.plaques === "lames") {
+      formes = [
+        [[x - 3, y + 4], [x + 3, y + 5], [x + 4 + h * 0.3, y - h * 1.2]],
+        [[x - 7, y + 5], [x - 3, y + 6], [x - 6, y - h * 0.55]],
+        [[x + 4, y + 6], [x + 8, y + 7], [x + 11 + h * 0.2, y - h * 0.6]],
+      ];
+    } else if (v.plaques === "cristaux") {
+      formes = [
+        [[x - 7, y + 5], [x - 3, y - h * 0.55], [x + 3, y - h], [x + 7, y + 4]],
+        [[x + 5, y + 6], [x + 9, y - h * 0.35], [x + 13, y + 6]],
+      ];
+    } else {
+      formes = [
+        [[x - 6, y + 4], [x + 6, y + 5], [x + 5 + h * 0.35, y - h]],
+        [[x - 8, y + 5], [x - 1, y + 6], [x - 6, y - h * 0.62]],
+        [[x + 3, y + 6], [x + 10, y + 7], [x + 12 + h * 0.25, y - h * 0.5]],
+      ];
+    }
+    for (const pts of formes) {
+      const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+      p.poly(pts.map(([px, py]) => [cx + (px - cx) * reduction, cy + (py - cy) * reduction]), couleur);
+    }
+  });
+}
+
+/**
+ * Ombre une partie du corps comme un volume : on devine l'orientation de la surface en
+ * regardant de quel côté la forme se termine, puis on l'éclaire par la lune (haut droite)
+ * et par l'incendie (bas gauche). Renvoie les pixels { x, y, c, bord } de la partie.
+ */
+function ombrerPartie(pts, v, { ventre = null } = {}) {
+  const t = new Pixels(KAIJU.l, KAIJU.h);
+  t.poly(pts, "#000000");
+  const pleins = [];
+  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.l; x++) if (t.get(x, y)) pleins.push([x, y]);
+  const r = rampe(v.peau);
+  const rv = rampe(v.ventre || "#6E5444");
+  const R = 5;
+  const sortie = [];
+  for (const [x, y] of pleins) {
+    let nx = 0, ny = 0, vides = 0, total = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        if (dx * dx + dy * dy > R * R) continue;
+        total++;
+        if (!t.get(x + dx, y + dy)) { nx += dx; ny += dy; vides++; }
+      }
+    }
+    const longueur = Math.hypot(nx, ny) || 1;
+    nx /= longueur; ny /= longueur;
+    const bord = Math.min(1, (vides / total) * 3);
+    const lune = Math.max(0, nx * 0.7071 - ny * 0.7071) * bord;
+    const feu = Math.max(0, -nx * 0.6 + ny * 0.8) * bord;
+    const grain = ((x * 73856093) ^ (y * 19349663)) % 7;
+    let val = 0.45 + lune * 0.6 - feu * 0.2 - (1 - bord) * 0.15 + (y < 60 ? 0.05 : -0.05);
+    if (grain === 0 || grain === 5) val -= 0.16;
+    if (grain === 3) val += lune > 0.1 ? 0.2 : 0.1;
+    let c = val > 0.8 ? r.l : val > 0.55 ? r.b : val > 0.35 ? r.s1 : r.s2;
+    // Ventre cuirassé : suit le bord avant de la partie
+    if (ventre && y > ventre.yMin && y < ventre.yMax && !t.get(x - ventre.largeur, y) && nx < 0.3) {
+      c = y % 4 === 0 ? rv.s2 : feu > 0.15 ? rv.l : rv.b;
+    }
+    if (feu > 0.55) c = "#E8823A";
+    else if (feu > 0.32) c = "#A0542E";
+    if (lune > 0.6) c = "#A88CC8";
+    else if (lune > 0.4) c = "#5E5A7E";
+    sortie.push({ x, y, c, bord: vides > 0 && bord > 0.15 && (!t.get(x - 1, y) || !t.get(x, y + 1) || !t.get(x + 1, y) || !t.get(x, y - 1)) });
+  }
+  return sortie;
+}
+
+function kaiju(p, ouvert, v) {
+  const PLAQUE = "#16202A";
+  const T = (pt) => versTete(v, pt);
+  plaques(p, v, PLAQUE);
+  for (let y = 0; y < p.h; y++) {
+    for (let x = 0; x < p.l; x++) {
+      if (p.get(x, y) !== PLAQUE) continue;
+      if (!p.get(x + 1, y - 1)) p.set(x, y, "#7A8CB0");
+      else if (!p.get(x - 1, y)) p.set(x, y, "#2A3A48");
+    }
+  }
+  const [tete, cou, torse, bras, jambeAvant, jambeArriere, queue] = CORPS;
+  const machoire = (ouvert ? MACHOIRE.ouverte : MACHOIRE.fermee).map(T);
+  const ventre = { yMin: 56, yMax: 124, largeur: 13 };
+  const ordre = [[queue], [jambeArriere], [torse, { ventre }], [cou, { ventre: { yMin: 48, yMax: 70, largeur: 9 } }],
+    [tete.map(T)], [machoire], [jambeAvant], [bras]];
+  for (const [pts, options] of ordre) {
+    for (const { x, y, c, bord } of ombrerPartie(pts, v, options)) {
+      const recouvre = p.get(x, y) && p.get(x, y) !== PLAQUE;
+      p.set(x, y, bord && recouvre ? "#0F161D" : c);
+    }
+  }
+  // Cornes (variante "Cornu")
+  if (v.cornes) {
+    p.poly([[29, 19], [34, 17], [46, 4], [40, 10]].map(T), "#D8CFB0");
+    p.poly([[24, 19], [28, 17], [33, 5], [30, 9]].map(T), "#BFB491");
+  }
+  // Gueule, crocs, œil, narine, griffes
+  const px = (x, y, c) => { const [a, b] = T([x, y]); p.set(a, b, c); };
+  if (ouvert) {
+    p.poly([[6, 45], [44, 47], [46, 51], [10, 53]].map(T), "#7A1F1F");
+    p.poly([[12, 47], [40, 48], [40, 50], [14, 51]].map(T), v.rayon[2]);
+  }
+  for (let x = 8; x < 42; x += 5) {
+    px(x, 45, "#F4F1E8");
+    px(x + 2, ouvert ? 52 : 48, "#F4F1E8");
+  }
+  for (let x = 20; x < 34; x++) px(x, 30, "#0F161D");                       // arcade
+  for (let x = 25; x < 30; x++) for (let y = 31; y < 33; y++) px(x, y, v.oeil || "#FFF6C8"); // œil
+  px(7, 35, "#0F161D");                                                       // narine
+  for (const [x, y] of [[33, 89], [36, 92], [40, 94], [47, 150], [52, 150], [57, 150], [85, 150], [90, 150]]) {
+    p.set(x, y, "#E8E2D0"); p.set(x - 1, y + 1, "#B8B2A0");
+  }
+  p.contour();
+}
+
+VARIANTES_KAIJU.forEach((v, n) => {
+  def(`kaiju_${n}_ferme`, KAIJU.l, KAIJU.h, { nom: v.nom }, (p) => kaiju(p, false, v));
+  def(`kaiju_${n}_ouvert`, KAIJU.l, KAIJU.h, { nom: v.nom }, (p) => kaiju(p, true, v));
+  // Lueur des plaques : coeur coloré et pointes claires, posée sur le corps
+  def(`kaiju_${n}_lueur`, KAIJU.l, KAIJU.h, { nom: "Lueur" }, (p) => {
+    plaques(p, v, v.lueur, 0.62);
+    plaques(p, v, "#FFFFFF", 0.24);
+  });
+});
+
+// ---------- Événements du niveau Godzilla ----------
+
+// Le pied du monstre qui s'écrase sur la route (vu de face, griffes vers nous)
+def("pied_kaiju", 46, 44, { echelle: 1.5, nom: "Pied du monstre" }, (p) => {
+  const peau = "#2E3C47";
+  p.cylindre(15, 0, 16, 20, peau);                    // cheville
+  p.boule(23, 26, 20, 11, peau);                      // dessus du pied
+  for (const [x, r] of [[9, 7], [23, 8], [37, 7]]) p.boule(x, 33, r, 7, peau); // orteils
+  const r = rampe(peau);
+  for (let y = 4; y < 34; y += 4) for (let x = 8 + (y % 8); x < 40; x += 8) p.set(x, y, r.s2); // écailles
+  for (let y = 20; y < 28; y += 3) for (let x = 12; x < 36; x += 6) p.set(x, y, r.l);
+  for (const x of [9, 23, 37]) {                      // griffes
+    p.poly([[x - 3, 38], [x + 3, 38], [x, 43]], "#E8E2D0");
+    p.set(x - 1, 39, "#FFFFFF");
+  }
   p.contour();
 });
 

@@ -14,6 +14,7 @@ export const POINTS = {
   bague: 200,
   confetti: 10,            // objets du bonus mariage (confettis, champagne)
   confettisMax: 10,
+  palier: 100,             // mode infini : tous les 200 M
 };
 
 export const VIES_DEPART = 3;
@@ -21,7 +22,7 @@ export const QUESTIONS_PAR_NIVEAU = 2;
 
 /** Détail vide d'une partie, rempli par le moteur au fil du jeu. */
 export function detailsVides() {
-  return { objets: 0, niveaux: 0, quiz: 0, vitesse: 0, vies: 0, bague: 0, confettis: 0 };
+  return { objets: 0, niveaux: 0, quiz: 0, vitesse: 0, vies: 0, bague: 0, confettis: 0, paliers: 0 };
 }
 
 export function total(details) {

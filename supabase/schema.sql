@@ -48,3 +48,23 @@ create unique index if not exists reponses_joueur_prenom_idx on public.reponses 
 
 alter table public.reponses enable row level security;
 grant select, insert, update on public.reponses to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Classement du niveau Godzilla (mode infini), séparé du classement du concours.
+-- Chaque partie est une ligne.
+
+create table if not exists public.godzilla (
+  id          uuid primary key default gen_random_uuid(),
+  player_id   uuid not null,                 -- identifiant aléatoire du téléphone
+  name        text not null check (char_length(name) between 1 and 12),
+  score       integer not null check (score >= 0),
+  distance    integer not null check (distance >= 0),   -- en mètres
+  details     jsonb,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists godzilla_score_idx on public.godzilla (score desc);
+create index if not exists godzilla_joueur_idx on public.godzilla (player_id, created_at desc);
+
+alter table public.godzilla enable row level security;
+grant select, insert on public.godzilla to service_role;

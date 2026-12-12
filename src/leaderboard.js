@@ -60,3 +60,27 @@ export function scoreEnAttente() {
     return null;
   }
 }
+
+// ---------- Classement Godzilla (mode infini), séparé du concours ----------
+
+export async function chargerGodzilla() {
+  const reponse = await fetch("/api/godzilla", { headers: { Accept: "application/json" } });
+  if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+  return reponse.json();
+}
+
+/** Envoie une partie Godzilla. Retourne { ok, rank, score, best, record } ou { ok: false, error }. */
+export async function envoyerGodzilla(name, score, distance, details) {
+  try {
+    const reponse = await fetch("/api/godzilla", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ playerId: idJoueur(), name, score, distance, details }),
+    });
+    const donnees = await reponse.json().catch(() => ({}));
+    if (reponse.ok) return donnees;
+    return { ok: false, error: donnees.error || "Enregistrement impossible." };
+  } catch {
+    return { ok: false, error: "Pas de connexion. Réessaie dans un instant." };
+  }
+}

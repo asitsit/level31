@@ -197,3 +197,43 @@ export const LEVELS = [
     questions: [],
   },
 ];
+
+// ---------- Niveau Godzilla : mode infini ----------
+// Hors de LEVELS : il ne compte ni dans le score maximum ni dans le classement.
+// La piste se construit au fur et à mesure en enchaînant des tronçons tirés au hasard,
+// avec les mêmes figures que les autres niveaux. La vitesse augmente avec la distance.
+
+const TRONCONS_GODZILLA = [
+  "L0:3 S0 L1:3",
+  "P1 L1:2",
+  "H L-1:3",
+  "T0 L0:2 S1+S-1",
+  "B-1+S1+L0:1 L0:2",
+  "S-1+S0+A1 L1:2",
+  "L-1:2 P0 L0:2",
+  "T1 B0+S-1+L1:1",
+  "L1:3 H",
+  "P-1 L-1:3 T-1",
+  "S0+S1+L-1:1 A-1 L0:2",
+  "B0+B1+L-1:1 L-1:2 T-1",
+];
+
+export const GODZILLA = {
+  id: "godzilla",
+  infini: true,
+  theme: "godzilla",
+  vies: 1,                   // une seule vie : le moindre choc termine la partie
+  vitesse: 180,              // vitesse de départ...
+  acceleration: 0.003,       // ... + 0,003 par unité parcourue...
+  vitesseMax: 320,           // ... jusqu'à ce plafond
+  palier: 2000,              // +100 points tous les 2000 (affiché "200 M")
+  longueur: Infinity,
+  motifs: [],
+  carteSouvenir: "",
+  questions: [],
+  /** Un tronçon de piste commençant à x0. alea : fonction qui renvoie un nombre entre 0 et 1. */
+  troncon(x0, alea) {
+    const texte = TRONCONS_GODZILLA[Math.floor(alea() * TRONCONS_GODZILLA.length)];
+    return programme(texte, { debut: x0, ecart: 160 });
+  },
+};

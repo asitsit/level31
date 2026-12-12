@@ -7,6 +7,8 @@
 //   Au niveau 5, la bague : course -> portail -> intro du bonus -> course (bonus) -> arrivee
 //   -> souvenir du bonus -> retour au niveau 5, à l'endroit exact où on l'a quitté.
 //   Plus de vies : defaite -> fin.
+//   Mode infini (niveau Godzilla) : intro -> course sans fin, la piste se construit au fur et
+//   à mesure (niveau.troncon), la vitesse augmente, +100 points à chaque palier.
 //
 // Repère du monde : x = latéral (0 = voie du milieu), y = hauteur, z = distance
 // parcourue (les motifs des niveaux utilisent z, appelé "x" dans levels.js).
@@ -65,6 +67,12 @@ const VITESSE_CALME = 0.4;         // pendant le quiz et les cartes, on court do
 
 export const themeDe = (niveau) => THEMES[niveau.theme];
 
+// Mode infini (niveau Godzilla)
+const QUARTIERS = ["CENTRE-VILLE", "LE PORT", "LE PONT", "L'AUBE"];
+const LONGUEUR_QUARTIER = 10000;   // 1 000 m
+const ALERTE = { laser: 1.3, pied: 1.5 };   // secondes entre l'alerte et l'impact
+const APRES_IMPACT = 0.8;
+
 // ---------- État ----------
 
 export function creerPartie(levels, { alea = Math.random } = {}) {
@@ -73,7 +81,8 @@ export function creerPartie(levels, { alea = Math.random } = {}) {
     levels,
     sequence,
     indexNiveau: 0,
-    vies: VIES_DEPART,
+    vies: sequence[0].vies ?? VIES_DEPART,
+    viesMax: sequence[0].vies ?? VIES_DEPART,
     details: detailsVides(),
     questions: tirerQuestions(sequence, alea),
     victoire: false,
@@ -86,6 +95,7 @@ export function creerPartie(levels, { alea = Math.random } = {}) {
     textes: [],
     banniere: { t: 0 },
     sauvegarde: null,
+    alea,
   };
   demarrerNiveau(partie, sequence[0]);
   return partie;
@@ -106,16 +116,42 @@ function demarrerNiveau(partie, niveau) {
   partie.recul = 0;
   partie.textes = [];
   partie.lieuAffiche = null;
-  partie.entites = attribuerSprites(niveau, theme);
+  partie.attribuer = creerAttribution(niveau, theme);
+  partie.entites = niveau.motifs.map(partie.attribuer);
+  if (niveau.infini) {
+    partie.finGeneree = 300;
+    partie.palierAtteint = 0;
+    partie.evenements = [];                 // laser qui frappe la route, pied du monstre
+    partie.prochainEvenement = 900;
+    partie.quartier = 0;
+    alimenter(partie);
+  }
   changerPhase(partie, "intro");
 }
 
+/** Mode infini : ajoute des tronçons devant le joueur et oublie ceux qui sont loin derrière. */
+function alimenter(partie) {
+  const niveau = partie.niveau;
+  while (partie.finGeneree < partie.distance + VISIBLE + 400) {
+    const motifs = niveau.troncon(partie.finGeneree + 160, partie.alea);
+    partie.entites.push(...motifs.map(partie.attribuer));
+    partie.finGeneree = motifs[motifs.length - 1].x;
+  }
+  if (partie.entites.length > 60) partie.entites = partie.entites.filter((e) => e.x > partie.distance - 300);
+}
+
+/** Vitesse actuelle : fixe dans les niveaux, croissante en mode infini. */
+export function vitesseActuelle(partie) {
+  const n = partie.niveau;
+  return n.infini ? Math.min(n.vitesseMax, n.vitesse + partie.distance * n.acceleration) : n.vitesse;
+}
+
 /** Choisit le sprite de chaque motif : ceux du thème (ou de la section) à tour de rôle. */
-function attribuerSprites(niveau, theme) {
+function creerAttribution(niveau, theme) {
   const grands = theme.obstacles.filter((s) => infoSprite(s).grand);
   const petits = theme.obstacles.filter((s) => !infoSprite(s).grand);
   const compteurs = { objet: 0, saut: 0, bloc: 0 };
-  return niveau.motifs.map((m) => {
+  return (m) => {
     let sprite = m.sprite;
     if (!sprite && m.type === "objet") {
       const section = sectionA(theme, m.x / niveau.longueur);
@@ -126,7 +162,7 @@ function attribuerSprites(niveau, theme) {
       sprite = liste[compteurs[m.grand ? "bloc" : "saut"]++ % liste.length];
     }
     return { ...m, voie: m.voie ?? 0, sprite, pris: false, touche: false };
-  });
+  };
 }
 
 function sectionA(theme, fraction) {
@@ -138,6 +174,10 @@ function sectionA(theme, fraction) {
 
 /** Palette et nom du lieu à la position actuelle (le niveau 6 change de destination). */
 function ambiance(partie) {
+  if (partie.niveau.infini) {
+    const q = partie.quartier || 0;
+    return { palette: { ...partie.theme.palette, quartier: q }, lieu: QUARTIERS[q] };
+  }
   const section = sectionA(partie.theme, partie.distance / partie.niveau.longueur);
   return { palette: section?.palette || partie.theme.palette, lieu: section?.lieu || partie.theme.lieu };
 }
@@ -226,7 +266,7 @@ function courir(partie, dt, entree) {
     partie.tampon = entree.saut ? TAMPON_SAUT : Math.max(0, partie.tampon - dt);
     if (entree.gauche) j.voie = Math.max(-1, j.voie - 1);
     if (entree.droite) j.voie = Math.min(1, j.voie + 1);
-    partie.distance += partie.niveau.vitesse * dt;
+    partie.distance += vitesseActuelle(partie) * dt;
   }
   bougerJoueur(partie, dt);
 
@@ -240,11 +280,62 @@ function courir(partie, dt, entree) {
   collisions(partie);
   if (partie.phase !== "course") return; // la bague a ouvert le portail
   if (partie.vies <= 0) return terminer(partie, false);
+  if (partie.niveau.infini) return avancerInfini(partie);
   if (partie.distance >= partie.niveau.longueur) finirNiveau(partie);
 }
 
+/** Mode infini : la piste continue, +100 points à chaque palier franchi (sans annonce). */
+function avancerInfini(partie) {
+  alimenter(partie);
+  const n = Math.floor(partie.distance / partie.niveau.palier);
+  if (n > partie.palierAtteint) {
+    partie.palierAtteint = n;
+    partie.details.paliers += POINTS.palier;
+  }
+  // Nouveau quartier tous les 1 000 m
+  const q = Math.floor(partie.distance / LONGUEUR_QUARTIER) % QUARTIERS.length;
+  if (q !== partie.quartier) {
+    partie.quartier = q;
+    partie.banniere = { haut: QUARTIERS[q], bas: "", t: 1.6 };
+  }
+  // Le monstre attaque : laser qui frappe la route ou pied qui s'écrase
+  if (partie.distance >= partie.prochainEvenement) {
+    const type = partie.alea() < 0.5 ? "laser" : "pied";
+    // L'impact tombe toujours environ 220 devant le joueur, quelle que soit la vitesse
+    const x = partie.distance + vitesseActuelle(partie) * ALERTE[type] + 200;
+    const libres = [-1, 0, 1].filter((v) => !partie.entites.some((e) => e.type === "obstacle" && e.voie === v && Math.abs(e.x - x) < 90));
+    if (libres.length) {
+      const voie = libres[Math.floor(partie.alea() * libres.length)];
+      partie.evenements.push({ type, voie, x, t0: partie.temps, impact: false });
+    }
+    partie.prochainEvenement = partie.distance + 1000 + partie.alea() * 900;
+  }
+  for (const ev of partie.evenements) {
+    const age = partie.temps - ev.t0;
+    if (!ev.impact && age >= ALERTE[ev.type]) {
+      ev.impact = true;
+      partie.secousse = ev.type === "pied" ? 0.35 : 0.15;
+      vibrer(ev.type === "pied" ? 120 : 40);
+      inserer(partie, { x: ev.x, type: "obstacle", voie: ev.voie, sprite: ev.type === "laser" ? "trace_laser" : "gravats", pris: false, touche: false });
+    }
+  }
+  partie.evenements = partie.evenements.filter((ev) => partie.temps - ev.t0 < ALERTE[ev.type] + APRES_IMPACT);
+}
+
+/** Ajoute une entité en gardant la liste triée par distance (les collisions en dépendent). */
+function inserer(partie, entite) {
+  const i = partie.entites.findIndex((e) => e.x > entite.x);
+  if (i < 0) partie.entites.push(entite);
+  else partie.entites.splice(i, 0, entite);
+}
+
+/** Distance affichée en mètres (10 unités du jeu = 1 mètre). */
+export function metres(distance) {
+  return Math.floor(Math.max(0, distance) / 10);
+}
+
 function avancerCalme(partie, dt) {
-  partie.distance += partie.niveau.vitesse * VITESSE_CALME * dt;
+  partie.distance += vitesseActuelle(partie) * VITESSE_CALME * dt;
   partie.tampon = 0;
   bougerJoueur(partie, dt);
 }
@@ -417,6 +508,7 @@ export function dessiner(ctx, partie) {
     if (!e.pris) elements.push({ dz, dessin: () => dessinerEntite(ctx, partie, e, dz, camX) });
   }
   ajouterDecorLateral(ctx, partie, camX, elements);
+  if (partie.evenements) for (const ev of partie.evenements) dessinerEvenement(ctx, partie, ev, camX, elements);
   elements.push({ dz: 0.1, dessin: () => dessinerJoueur(ctx, partie, camX) });
   elements.sort((a, b) => b.dz - a.dz);
   for (const el of elements) el.dessin();
@@ -513,11 +605,126 @@ function dessinerEntite(ctx, partie, e, dz, camX) {
       ctx.globalAlpha *= 1 - t / 0.6;
       spriteMonde(ctx, e.sprite, x + (e.voie >= 0 ? 1 : -1) * t * 60, t * 40, dz, camX);
     }
+  } else if (infoSprite(e.sprite).sol) {
+    traceAuSol(ctx, x, dz, camX, largeur, partie.temps + e.x);
   } else {
     ombre(ctx, x, dz, camX, largeur * 1.1);
     spriteMonde(ctx, e.sprite, x, 0, dz, camX);
   }
   ctx.restore();
+}
+
+/**
+ * Trace de laser brûlée dans le bitume, dessinée à plat sur la route : des ellipses en
+ * perspective (plus écrasées au loin), braise qui respire et petites étincelles.
+ */
+function traceAuSol(ctx, x, dz, camX, largeur, t) {
+  const pres = projeter(x, 0, dz - 10, camX);
+  const loin = projeter(x, 0, dz + 10, camX);
+  if (!pres || !loin) return;
+  const cx = (pres.x + loin.x) / 2;
+  const cy = (pres.y + loin.y) / 2;
+  const ry = Math.max(1, (pres.y - loin.y) / 2);
+  const rx = (largeur / 2) * ((pres.s + loin.s) / 2);
+  const braise = 0.85 + Math.sin(t * 5) * 0.15;
+  const couches = [
+    [1, 1, "rgba(15, 8, 8, .9)"],              // bitume calciné
+    [0.78, 0.7, "rgba(90, 20, 10, .95)"],
+    [0.6, 0.52 * braise, "#E0451A"],          // braise
+    [0.38, 0.32 * braise, "#FFB04D"],
+    [0.16, 0.14 * braise, "#FFF6C8"],         // coeur
+  ];
+  for (const [kx, ky, c] of couches) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * kx, ry * ky + 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Fissures rayonnantes
+  ctx.fillStyle = "rgba(15, 8, 8, .9)";
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.4;
+    ctx.fillRect(Math.round(cx + Math.cos(a) * rx * 1.15), Math.round(cy + Math.sin(a) * ry * 1.1), Math.max(1, rx * 0.12), 1);
+  }
+  // Étincelles qui montent
+  ctx.fillStyle = "#FFD36B";
+  for (let i = 0; i < 3; i++) {
+    const age = (t * 1.5 + i / 3) % 1;
+    ctx.fillRect(Math.round(cx + Math.sin(i * 2.1 + t) * rx * 0.5), Math.round(cy - age * ry * 6), 1, 1);
+  }
+}
+
+/**
+ * Attaques du monstre. Avant l'impact : alerte au sol (zone rouge qui respire pour le laser,
+ * ombre qui grossit pour le pied). À l'impact : rayon qui tombe du ciel, ou pied qui s'écrase.
+ */
+function dessinerEvenement(ctx, partie, ev, camX, elements) {
+  const age = partie.temps - ev.t0;
+  const alerte = ALERTE[ev.type];
+  const dz = ev.x - partie.distance;
+  const x = ev.voie * VOIE;
+  if (dz < -Z_JOUEUR + 25 || dz > VISIBLE) return;
+  const zone = (rx, rz, couleur, alpha) => {
+    const pres = projeter(x, 0, dz - rz, camX);
+    const loin = projeter(x, 0, dz + rz, camX);
+    if (!pres || !loin) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = couleur;
+    ctx.beginPath();
+    ctx.ellipse((pres.x + loin.x) / 2, (pres.y + loin.y) / 2, rx * ((pres.s + loin.s) / 2), Math.max(1, (pres.y - loin.y) / 2), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  if (ev.type === "laser") {
+    if (age < alerte) {
+      // Zone rouge qui respire doucement (pas de clignotement rapide), avec une cible
+      const k = age / alerte;
+      zone(26, 22, "#FF2E2E", 0.35 + 0.2 * Math.sin(age * 8));
+      zone(20, 16, "#1A0A14", 0.5);
+      zone(16, 12, "#FF2E2E", 0.55 + 0.25 * Math.sin(age * 8));
+      zone(6 + 8 * k, 4 + 6 * k, "#FFE600", 0.8);
+      // Fin rayon de visée qui descend du ciel
+      const sol = projeter(x, 0, dz, camX);
+      if (sol) {
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.35 * k;
+        ctx.fillStyle = "#FF2E2E";
+        ctx.fillRect(Math.round(sol.x) - 1, 40, 2, sol.y - 40);
+        ctx.restore();
+      }
+      return;
+    }
+    const t = age - alerte;
+    if (t < 0.35) {
+      elements.push({ dz: dz - 0.01, dessin: () => {
+        const sol = projeter(x, 0, dz, camX);
+        if (!sol) return;
+        const l = Math.max(4, 14 * sol.s) * (1 - t / 0.35 * 0.5);
+        ctx.save();
+        ctx.globalAlpha = 0.4; ctx.fillStyle = "#2EF2FF"; ctx.fillRect(sol.x - l, 40, l * 2, sol.y - 40);
+        ctx.globalAlpha = 0.9; ctx.fillStyle = "#BFFBFF"; ctx.fillRect(sol.x - l / 2, 40, l, sol.y - 40);
+        ctx.globalAlpha = 1; ctx.fillStyle = "#FFFFFF"; ctx.fillRect(sol.x - l / 5, 40, l / 2.5, sol.y - 40);
+        ctx.restore();
+        ctx.fillStyle = "rgba(255, 140, 40, .8)";
+        ctx.beginPath(); ctx.ellipse(sol.x, sol.y, 26 * sol.s, 10 * sol.s, 0, 0, Math.PI * 2); ctx.fill();
+      } });
+    }
+    return;
+  }
+  // Pied du monstre
+  if (age < alerte) {
+    const k = age / alerte;
+    zone(14 + 22 * k, 10 + 14 * k, "#000000", 0.25 + 0.5 * k);
+    return;
+  }
+  const t = age - alerte;
+  // Il tombe en 0,12 s, reste posé, puis remonte à partir de 0,5 s
+  const hauteur = t < 0.12 ? (1 - t / 0.12) * 160 : t > 0.5 ? ((t - 0.5) / 0.3) * 160 : 0;
+  elements.push({ dz: dz + 0.01, dessin: () => {
+    if (hauteur < 5) zone(34, 18, "#000000", 0.55);
+    spriteMonde(ctx, "pied_kaiju", x, hauteur, dz, camX);
+  } });
 }
 
 /** Halo doré qui pulse autour de la bague, visible de loin. */
@@ -605,20 +812,19 @@ function dessinerArrivee(ctx, partie, camX) {
 function dessinerHud(ctx, partie, lieu) {
   ctx.fillStyle = "rgba(11, 11, 43, .75)";
   ctx.fillRect(0, 0, L, 40);
-  for (let i = 0; i < VIES_DEPART; i++) {
+  for (let i = 0; i < partie.viesMax; i++) {
     dessinerSprite(ctx, i < partie.vies ? "coeur" : "coeurVide", 12 + i * 22, 12, 2);
   }
   texte(ctx, String(score(partie)).padStart(5, "0"), L - 60, 14, 12, "#FFE600", "right");
 
-  const p = Math.min(1, partie.distance / partie.niveau.longueur);
   ctx.fillStyle = "rgba(11, 11, 43, .75)";
   ctx.fillRect(0, H - 40, L, 40);
-  const niveau = partie.niveau.bonus === true ? "BONUS" : `${partie.niveau.id}/6`;
-  texte(ctx, `${niveau} ${lieu.toUpperCase()}`, 12, H - 32, 7, "#F4F4FF");
-  ctx.fillStyle = "#0B0B2B";
-  ctx.fillRect(12, H - 18, L - 24, 8);
-  ctx.fillStyle = partie.niveau.bonus === true ? "#FFE600" : "#2EF2FF";
-  ctx.fillRect(14, H - 16, Math.round((L - 28) * p), 4);
+  if (partie.niveau.infini) {
+    texte(ctx, `GODZILLA  ${lieu}`, 12, H - 28, 7, "#F4F4FF");
+    texte(ctx, `${metres(partie.distance)} M`, L - 12, H - 30, 10, "#2EF2FF", "right");
+  } else {
+    dessinerProgression(ctx, partie, lieu);
+  }
 
   if (partie.banniere.t > 0) {
     ctx.fillStyle = "rgba(11, 11, 43, .8)";
@@ -633,6 +839,16 @@ function dessinerHud(ctx, partie, lieu) {
     texte(ctx, "PAUSE", L / 2, 260, 20, "#FFE600", "center");
     texte(ctx, "TOUCHE POUR REPRENDRE", L / 2, 304, 9, "#F4F4FF", "center");
   }
+}
+
+function dessinerProgression(ctx, partie, lieu) {
+  const p = Math.min(1, partie.distance / partie.niveau.longueur);
+  const niveau = partie.niveau.bonus === true ? "BONUS" : `${partie.niveau.id}/6`;
+  texte(ctx, `${niveau} ${lieu.toUpperCase()}`, 12, H - 32, 7, "#F4F4FF");
+  ctx.fillStyle = "#0B0B2B";
+  ctx.fillRect(12, H - 18, L - 24, 8);
+  ctx.fillStyle = partie.niveau.bonus === true ? "#FFE600" : "#2EF2FF";
+  ctx.fillRect(14, H - 16, Math.round((L - 28) * p), 4);
 }
 
 // ---------- Boucle et entrées (navigateur) ----------

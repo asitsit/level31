@@ -3,7 +3,13 @@
 // `decalage` fait glisser légèrement le décor quand le joueur change de voie (parallaxe).
 
 import { rampe, pourPolicePixel } from "./pixel.js";
-import { dessinerSprite } from "./sprites.js";
+import { dessinerSprite, boucheKaiju, VARIANTES_KAIJU } from "./sprites.js";
+
+// Variante du kaïju affichée dans le niveau Godzilla (voir VARIANTES_KAIJU dans sprites.js)
+let varianteKaiju = 0; // choix : n° 1 « Classique »
+export function choisirKaiju(n) {
+  varianteKaiju = n;
+}
 
 const L = 360;
 
@@ -327,6 +333,181 @@ const DECORS = {
       const y = 60 + Math.round(Math.abs(Math.sin((x + d * 0.3) / 60)) * 16);
       ctx.fillStyle = ["#FFFFFF", "#FF7AB6", "#FFE600"][(x / 10) % 3];
       ctx.fillRect(x, y, 4, 4);
+    }
+  },
+
+  // Niveau Godzilla : ville de nuit, un kaïju (dessin original) crache un laser derrière les immeubles.
+  // Cycle de 6 s : charge (les pics du dos s'allument), tir qui balaie la ville, repos.
+  // Quartiers (p.quartier) : 0 centre-ville, 1 le port, 2 le pont, 3 l'aube.
+  godzilla(ctx, hz, d, p, t) {
+    const q = p.quartier || 0;
+    if (q === 3) {
+      // L'aube : ciel rose orangé, soleil qui se lève derrière le monstre
+      degrade(ctx, 0, hz, ["#2A1A4A", "#8A3A6A", "#E8705A", "#FFB86B"]);
+      disque(ctx, 262 - d * 0.04, 150, 64, "#FFB04D");
+      disque(ctx, 262 - d * 0.04, 150, 54, "#FFD36B");
+      disque(ctx, 256 - d * 0.04, 142, 36, "#FFF0B0");
+    } else {
+      degrade(ctx, 0, hz, ["#12061F", "#3A1A3A", "#8A2E2A"]);
+      etoiles(ctx, hz - 60, 3);
+      disque(ctx, 262 - d * 0.04, 128, 80, "#7A2A6A");
+      disque(ctx, 262 - d * 0.04, 128, 72, "#A8357F");
+      disque(ctx, 256 - d * 0.04, 118, 56, "#C24A90");
+    }
+    const feu = ctx.createLinearGradient(0, hz - 70, 0, hz);
+    feu.addColorStop(0, "rgba(255, 90, 31, 0)");
+    feu.addColorStop(1, "rgba(255, 110, 40, .55)");
+    ctx.fillStyle = feu;
+    ctx.fillRect(0, hz - 70, L, 70);
+
+    // Projecteurs qui balaient le ciel
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = "#FFF6C8";
+    for (const [x0, phase] of [[60, 0], [310, 2]]) {
+      const a = Math.sin(t * 0.6 + phase) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x0 - d * 0.1, hz);
+      ctx.lineTo(x0 - d * 0.1 + Math.sin(a) * 260 - 18, hz - 260);
+      ctx.lineTo(x0 - d * 0.1 + Math.sin(a) * 260 + 18, hz - 260);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Immeubles du fond
+    for (const [x0, l, h] of [[-20, 60, 110], [30, 46, 150], [300, 70, 130]]) {
+      const x = Math.round(x0 - d * 0.12);
+      bloc(ctx, x, hz - h, l, h, q === 3 ? "#4A2E4A" : "#1B1733");
+    }
+    if (q === 1) {
+      // Le port : eau à l'horizon et grandes grues
+      ctx.fillStyle = "#1A2A4A"; ctx.fillRect(0, hz - 14, L, 14);
+      ctx.fillStyle = "rgba(255, 140, 60, .35)";
+      for (let x = 0; x < L; x += 18) ctx.fillRect(x + ((t * 20) % 18), hz - 8, 8, 1);
+      for (const x0 of [20, 110]) {
+        const x = Math.round(x0 - d * 0.12);
+        ctx.fillStyle = "#3A2E4A";
+        ctx.fillRect(x, hz - 120, 6, 120); ctx.fillRect(x + 30, hz - 120, 6, 120);   // pieds
+        ctx.fillRect(x - 30, hz - 126, 110, 6);                                        // flèche
+        ctx.fillRect(x + 36, hz - 140, 4, 14);
+        ctx.fillStyle = "#FF3B2F"; ctx.fillRect(x + 36, hz - 144, 4, 4);              // feu de signalisation
+        ctx.fillStyle = "#3A2E4A";
+        for (let y = hz - 116; y < hz; y += 12) ctx.fillRect(x + 6, y, 24, 2);         // croisillons
+        ctx.fillRect(x - 6, hz - 120, 2, 30 + Math.sin(t + x0) * 6);                   // câble
+      }
+    }
+    if (q === 2) {
+      // Le pont : deux grands pylônes et les câbles du tablier
+      const px = [Math.round(40 - d * 0.12), Math.round(330 - d * 0.12)];
+      ctx.fillStyle = "#2E2244";
+      for (const x of px) {
+        ctx.fillRect(x, hz - 170, 8, 170); ctx.fillRect(x + 20, hz - 170, 8, 170);
+        ctx.fillRect(x, hz - 170, 28, 8); ctx.fillRect(x, hz - 120, 28, 6);
+      }
+      ctx.fillStyle = "#4A3A6A";
+      for (let x = px[0] + 4; x < px[1] + 4; x += 2) {
+        const u = (x - px[0]) / (px[1] - px[0]);
+        ctx.fillRect(x, hz - 166 + Math.sin(u * Math.PI) * 120, 2, 2);                 // câble porteur
+        if (x % 16 === 0) ctx.fillRect(x, hz - 166 + Math.sin(u * Math.PI) * 120, 1, 120 - Math.sin(u * Math.PI) * 120 + 4); // suspentes
+      }
+      ctx.fillStyle = "#2E2244"; ctx.fillRect(0, hz - 46, L, 6);                       // tablier
+      for (let x = 0; x < L; x += 9) { ctx.fillStyle = "#FFD36B"; ctx.fillRect(x + ((t * 40) % 9), hz - 44, 2, 2); }
+    }
+
+    // --- Le kaïju (sprite en pixel art, voir sprites.js) ---
+    const cycle = t % 6;
+    const charge = cycle < 1.5 ? cycle / 1.5 : cycle < 4 ? 1 : Math.max(0, 1 - (cycle - 4) / 0.6);
+    const tir = cycle >= 1.5 && cycle < 4;
+    const e = 1.4;                                   // taille d'un pixel du sprite à l'écran
+    const kx = Math.round(150 - d * 0.08);
+    const ky = hz - Math.round(152 * e) + 18;        // les pieds disparaissent derrière les immeubles
+    const nk = varianteKaiju;
+    const [rHalo, rMilieu, rCoeur] = VARIANTES_KAIJU[nk].rayon;
+    dessinerSprite(ctx, `kaiju_${nk}_${tir ? "ouvert" : "ferme"}`, kx, ky, e);
+    if (charge > 0) {
+      ctx.save();
+      ctx.globalAlpha = charge;
+      dessinerSprite(ctx, `kaiju_${nk}_lueur`, kx, ky, e);
+      ctx.restore();
+    }
+
+    // --- Le rayon : balaie la ville de droite à gauche ---
+    const [bx, by] = boucheKaiju(nk);
+    const bouche = { x: kx + bx * e, y: ky + by * e };
+    if (!tir && charge > 0.3) {
+      ctx.save(); ctx.globalAlpha = 0.6;
+      disque(ctx, bouche.x + 6, bouche.y, 3 + charge * 4, rMilieu);
+      ctx.restore();
+    }
+    let impact = null;
+    if (tir) {
+      const u = (cycle - 1.5) / 2.5;
+      impact = { x: 130 - u * 130 - d * 0.1, y: hz - 26 + Math.sin(u * 9) * 8 };
+      const angle = Math.atan2(impact.y - bouche.y, impact.x - bouche.x);
+      const longueur = Math.hypot(impact.x - bouche.x, impact.y - bouche.y);
+      const vibre = Math.sin(t * 30) * 1.5;
+      ctx.save();
+      ctx.translate(bouche.x, bouche.y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = 0.25; ctx.fillStyle = rHalo; ctx.fillRect(0, -16 - vibre, longueur, 32 + vibre * 2);
+      ctx.globalAlpha = 0.55; ctx.fillStyle = rMilieu; ctx.fillRect(0, -10, longueur, 20);
+      ctx.globalAlpha = 0.9; ctx.fillStyle = rCoeur; ctx.fillRect(0, -5, longueur, 10);
+      ctx.globalAlpha = 1; ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, -2, longueur, 4);
+      // Étincelles le long du rayon
+      ctx.fillStyle = "#FFFFFF";
+      for (let i = 0; i < 14; i++) {
+        const px = (i * 37 + t * 400) % longueur;
+        ctx.fillRect(Math.round(px), Math.round(Math.sin(i * 7 + t * 20) * 14), 2, 2);
+      }
+      ctx.restore();
+      disque(ctx, bouche.x + 2, bouche.y, 8, rCoeur);
+    }
+
+    // Immeubles du premier plan, devant le monstre
+    const avant = q === 1
+      ? [[196, 50, 54], [300, 64, 76]]
+      : [[-10, 52, 70], [44, 40, 96], [86, 58, 60], [150, 44, 84], [196, 50, 54], [300, 64, 76]];
+    if (q === 1) {
+      // Piles de conteneurs sur le quai
+      const couleurs = ["#C24A3A", "#2E6BA8", "#D4A017", "#3A8A5A", "#8A4AA8"];
+      for (let i = 0; i < 9; i++) {
+        const x = Math.round(-10 + i * 24 - d * 0.18);
+        const etages = 1 + ((i * 7) % 3);
+        for (let k = 0; k < etages; k++) bloc(ctx, x, hz - 16 - k * 16, 22, 16, couleurs[(i + k) % couleurs.length]);
+      }
+    }
+    for (const [x0, l, h] of avant) {
+      const x = Math.round(x0 - d * 0.18);
+      bloc(ctx, x, hz - h, l, h, "#241F3D");
+      ctx.fillStyle = "#12061F";                     // sommet éventré
+      ctx.fillRect(x + Math.round(l * 0.55), hz - h, Math.round(l * 0.3), 6);
+      ctx.fillRect(x + Math.round(l * 0.65), hz - h + 6, Math.round(l * 0.15), 5);
+      for (let y = hz - h + 8; y < hz - 8; y += 10) {
+        for (let k = x + 5; k < x + l - 6; k += 9) {
+          ctx.fillStyle = (k * 5 + y * 7) % (q === 3 ? 13 : 6) === 0 ? "#FFD36B" : "#332C55";
+          ctx.fillRect(k, y, 4, 5);
+        }
+      }
+    }
+
+    // Impact : explosion et fumée
+    if (impact) {
+      const pulse = 1 + Math.sin(t * 6) * 0.15;
+      disque(ctx, impact.x, impact.y, 26 * pulse, "rgba(255, 90, 31, .55)");
+      disque(ctx, impact.x, impact.y, 17 * pulse, "rgba(255, 140, 40, .85)");
+      disque(ctx, impact.x, impact.y, 10 * pulse, "#FFD36B");
+      disque(ctx, impact.x, impact.y, 5, "#FFFFFF");
+      ctx.fillStyle = "#3A2A20";
+      for (let i = 0; i < 8; i++) {
+        const a2 = i * 0.8 + t * 3;
+        ctx.fillRect(Math.round(impact.x + Math.cos(a2) * 24 * pulse), Math.round(impact.y - Math.abs(Math.sin(a2)) * 26), 3, 3);
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      const fx = ((i * 83 + 40) % 300) - d * 0.15;
+      const fy = hz - 60 - ((t * 12 + i * 30) % 90);
+      disque(ctx, fx, fy, 8 + ((t * 3 + i) % 6), "rgba(60, 50, 70, .45)");
     }
   },
 
