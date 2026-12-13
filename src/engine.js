@@ -69,7 +69,6 @@ export const themeDe = (niveau) => THEMES[niveau.theme];
 
 // Mode infini (niveau Godzilla)
 const QUARTIERS = ["CENTRE-VILLE", "LE PORT", "LE PONT", "L'AUBE"];
-const LONGUEUR_QUARTIER = 10000;   // 1 000 m
 const ALERTE = { laser: 1.3, pied: 1.5 };   // secondes entre l'alerte et l'impact
 const APRES_IMPACT = 0.8;
 
@@ -123,7 +122,7 @@ function demarrerNiveau(partie, niveau) {
     partie.palierAtteint = 0;
     partie.evenements = [];                 // laser qui frappe la route, pied du monstre
     partie.prochainEvenement = 900;
-    partie.quartier = 0;
+    partie.quartier = niveau.quartier ?? 0;   // décor fixe (le pont pour Godzilla)
     alimenter(partie);
   }
   changerPhase(partie, "intro");
@@ -308,12 +307,6 @@ function avancerInfini(partie) {
   if (n > partie.palierAtteint) {
     partie.palierAtteint = n;
     partie.details.paliers += POINTS.palier;
-  }
-  // Nouveau quartier tous les 1 000 m
-  const q = Math.floor(partie.distance / LONGUEUR_QUARTIER) % QUARTIERS.length;
-  if (q !== partie.quartier) {
-    partie.quartier = q;
-    partie.banniere = { haut: QUARTIERS[q], bas: "", t: 1.6 };
   }
   // Le monstre attaque : laser qui frappe la route ou pied qui s'écrase
   if (partie.distance >= partie.prochainEvenement) {

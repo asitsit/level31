@@ -232,6 +232,7 @@ export const GODZILLA = {
   infini: true,
   theme: "godzilla",
   vies: 1,                   // une seule vie : le moindre choc termine la partie
+  quartier: 2,               // décor fixe : le pont, tout le long (0 centre-ville, 1 port, 2 pont, 3 aube)
   vitesse: 250,              // vitesse de départ...
   acceleration: 0.004,       // ... qui monte en continu : +10 tous les 250 m (2500 unités)...
   vitesseMax: 350,           // ... jusqu'à 350 (atteint à 2 500 m)

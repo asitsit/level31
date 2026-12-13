@@ -137,7 +137,7 @@ console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min $
   }
   verifier(impacts.laser > 5 && impacts.pied > 5, `Godzilla : le monstre attaque (${impacts.laser} lasers, ${impacts.pied} coups de pied)`);
   verifier(p.viesMax === 1, "Godzilla : une seule vie");
-  verifier(quartiers.size === 4, `Godzilla : les 4 quartiers défilent (${[...quartiers].join(", ")})`);
+  verifier(quartiers.size === 1 && quartiers.has(2), "Godzilla : décor du pont tout le long, sans annonce");
   console.log(`     Godzilla, 4 min de robot : ${metres(p.distance)} m, vitesse ${Math.round(vitesseActuelle(p))}, ${chocs} choc(s), ${score(p)} pts`);
   verifier(p.phase === "course" && chocs === 0, "Godzilla : le robot court 4 minutes sans choc (tout reste franchissable)");
   verifier(maxEntites < 120, `Godzilla : la piste se renouvelle sans s'accumuler (au plus ${maxEntites} éléments en mémoire)`);
