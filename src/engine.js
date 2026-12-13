@@ -133,17 +133,25 @@ function demarrerNiveau(partie, niveau) {
 function alimenter(partie) {
   const niveau = partie.niveau;
   while (partie.finGeneree < partie.distance + VISIBLE + 400) {
-    const motifs = niveau.troncon(partie.finGeneree + 160, partie.alea);
+    // Plus on va vite, plus les figures s'espacent : on a toujours le temps d'atterrir et de ressauter
+    const ecart = ecartSur(partie);
+    const motifs = niveau.troncon(partie.finGeneree + Math.round(ecart * (1 + partie.alea() * 0.9)), partie.alea, ecart);
     partie.entites.push(...motifs.map(partie.attribuer));
     partie.finGeneree = motifs[motifs.length - 1].x;
   }
   if (partie.entites.length > 60) partie.entites = partie.entites.filter((e) => e.x > partie.distance - 300);
 }
 
-/** Vitesse actuelle : fixe dans les niveaux, croissante en mode infini. */
+/** Écart minimal entre deux obstacles d'une même voie à la vitesse actuelle (avec une marge). */
+function ecartSur(partie) {
+  return Math.max(160, Math.round((vitesseActuelle(partie) + 20) * 0.8));
+}
+
+/** Vitesse actuelle : fixe dans les niveaux ; en mode infini, monte en continu avec la distance. */
 export function vitesseActuelle(partie) {
   const n = partie.niveau;
-  return n.infini ? Math.min(n.vitesseMax, n.vitesse + partie.distance * n.acceleration) : n.vitesse;
+  if (!n.infini) return n.vitesse;
+  return Math.min(n.vitesseMax, n.vitesse + Math.max(0, partie.distance) * n.acceleration);
 }
 
 /** Choisit le sprite de chaque motif : ceux du thème (ou de la section) à tour de rôle. */
@@ -303,12 +311,18 @@ function avancerInfini(partie) {
     const type = partie.alea() < 0.5 ? "laser" : "pied";
     // L'impact tombe toujours environ 220 devant le joueur, quelle que soit la vitesse
     const x = partie.distance + vitesseActuelle(partie) * ALERTE[type] + 200;
-    const libres = [-1, 0, 1].filter((v) => !partie.entites.some((e) => e.type === "obstacle" && e.voie === v && Math.abs(e.x - x) < 90));
+    // Voie dégagée assez loin devant et derrière, et pas de mur avec les obstacles des autres voies
+    const marge = ecartSur(partie);
+    const mur = partie.entites.some((e) => e.type === "obstacle" && Math.abs(e.x - x) < 70);
+    // ... ni objet à ramasser juste avant ou après dans la voie (on ne piège pas celui qui va le chercher)
+    const libres = mur ? [] : [-1, 0, 1].filter((v) => !partie.entites.some((e) => e.voie === v && !e.pris && Math.abs(e.x - x) < marge));
     if (libres.length) {
       const voie = libres[Math.floor(partie.alea() * libres.length)];
       partie.evenements.push({ type, voie, x, t0: partie.temps, impact: false });
+      partie.prochainEvenement = partie.distance + 1000 + partie.alea() * 900;
+    } else {
+      partie.prochainEvenement = partie.distance + 120; // pas de place sûre ici : on réessaie un peu plus loin
     }
-    partie.prochainEvenement = partie.distance + 1000 + partie.alea() * 900;
   }
   for (const ev of partie.evenements) {
     const age = partie.temps - ev.t0;

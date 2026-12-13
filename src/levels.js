@@ -50,7 +50,7 @@ function programme(texte, { debut = 450, ecart = 170, pas = 55 } = {}) {
       motifs.push(...ajout);
       fin = Math.max(fin, ...ajout.map((m) => m.x));
     }
-    x = fin + ecart;
+    x = fin + (typeof ecart === "function" ? ecart() : ecart);
   }
   return motifs.sort((a, b) => a.x - b.x);
 }
@@ -201,7 +201,7 @@ export const LEVELS = [
 // ---------- Niveau Godzilla : mode infini ----------
 // Hors de LEVELS : il ne compte ni dans le score maximum ni dans le classement.
 // La piste se construit au fur et à mesure en enchaînant des tronçons tirés au hasard,
-// avec les mêmes figures que les autres niveaux. La vitesse augmente avec la distance.
+// avec les mêmes figures que les autres niveaux. La vitesse monte en continu (+10 tous les 250 m) jusqu'à 350.
 
 const TRONCONS_GODZILLA = [
   "L0:3 S0 L1:3",
@@ -224,16 +224,20 @@ export const GODZILLA = {
   theme: "godzilla",
   vies: 1,                   // une seule vie : le moindre choc termine la partie
   vitesse: 180,              // vitesse de départ...
-  acceleration: 0.003,       // ... + 0,003 par unité parcourue...
-  vitesseMax: 320,           // ... jusqu'à ce plafond
+  acceleration: 0.004,       // ... qui monte en continu : +10 tous les 250 m (2500 unités)...
+  vitesseMax: 350,           // ... jusqu'à 350 (atteint à 4 250 m)
   palier: 2000,              // +100 points tous les 2000 (affiché "200 M")
   longueur: Infinity,
   motifs: [],
   carteSouvenir: "",
   questions: [],
-  /** Un tronçon de piste commençant à x0. alea : fonction qui renvoie un nombre entre 0 et 1. */
-  troncon(x0, alea) {
+  /**
+   * Un tronçon de piste commençant à x0. alea : nombre entre 0 et 1.
+   * ecart : espace minimal entre deux figures à la vitesse actuelle (le moteur le calcule) ;
+   * chaque écart est tiré entre ce minimum et 1,8 fois plus, pour un rythme irrégulier.
+   */
+  troncon(x0, alea, ecart = 160) {
     const texte = TRONCONS_GODZILLA[Math.floor(alea() * TRONCONS_GODZILLA.length)];
-    return programme(texte, { debut: x0, ecart: 160 });
+    return programme(texte, { debut: x0, ecart: () => Math.round(ecart * (1 + alea() * alea() * 0.8)) });
   },
 };

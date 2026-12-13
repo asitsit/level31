@@ -29,8 +29,11 @@ function voieDangereuse(partie, voie, avant = 70) {
 
 /** Un obstacle (quel qu'il soit) est juste devant, dans cette voie : on attend pour y passer. */
 function voieOccupee(partie, voie) {
-  return partie.entites.some((e) => e.type === "obstacle" && !e.touche && e.voie === voie
-    && e.x - partie.distance > -12 && e.x - partie.distance < 25);
+  const avant = Math.max(25, vitesseActuelle(partie) * 0.3); // le changement de voie prend ~0,12 s
+  const devant = (x) => x - partie.distance > -12 && x - partie.distance < avant;
+  return partie.entites.some((e) => e.type === "obstacle" && !e.touche && e.voie === voie && devant(e.x))
+    // Mode Godzilla : une voie où le monstre a affiché une alerte est à éviter, comme le ferait un joueur
+    || (partie.evenements || []).some((ev) => !ev.impact && ev.voie === voie && ev.x - partie.distance > -12);
 }
 
 function decider(partie) {
@@ -47,6 +50,8 @@ function decider(partie) {
   // 1. Choisir la voie : celle du prochain objet, sans foncer dans un obstacle à esquiver
   const cible = partie.entites.find((e) => e.type === "objet" && !e.pris && e.x - partie.distance > 8);
   let voulue = cible && cible.x - partie.distance < 300 ? cible.voie : j.voie;
+  const alerte = (v) => (partie.evenements || []).some((ev) => !ev.impact && ev.voie === v);
+  if (alerte(voulue)) voulue = alerte(j.voie) ? [-1, 0, 1].find((v) => !alerte(v)) ?? j.voie : j.voie;
   if (voieDangereuse(partie, voulue)) voulue = [-1, 0, 1].find((v) => !voieDangereuse(partie, v)) ?? voulue;
   if (voieDangereuse(partie, j.voie) || voulue !== j.voie) {
     const pas = Math.sign(voulue - j.voie) || (j.voie === 1 ? -1 : 1);
@@ -138,6 +143,18 @@ console.log(`     durée de la partie du robot : ${Math.floor(duree / 60)} min $
   verifier(maxEntites < 120, `Godzilla : la piste se renouvelle sans s'accumuler (au plus ${maxEntites} éléments en mémoire)`);
   verifier(vitesseActuelle(p) > GODZILLA.vitesse + 50, "Godzilla : la vitesse augmente avec la distance");
   verifier(p.details.paliers > 0 && p.details.objets > 0, `Godzilla : points des objets (${p.details.objets}) et des paliers (${p.details.paliers})`);
+}
+
+{
+  // Plusieurs tirages de piste différents : 5 minutes à 350 sans choc à chaque fois
+  const echecs = [];
+  for (const g0 of [1, 2, 3, 4, 5, 6, 8, 9]) {
+    let g = g0;
+    const p = creerPartie([GODZILLA], { alea: () => ((g = (g * 9301 + 49297) % 233280) / 233280) });
+    for (let i = 0; i < 120 * 300 && (p.phase === "intro" || p.phase === "course"); i++) avancer(p, PAS, decider(p));
+    if (p.vies < 1) echecs.push(`graine ${g0} à ${metres(p.distance)} m`);
+  }
+  verifier(echecs.length === 0, `Godzilla : 8 tirages de piste, 5 min chacun, aucun piège impossible${echecs.length ? " (" + echecs.join(", ") + ")" : ""}`);
 }
 
 // ---------- 2. Règles ----------

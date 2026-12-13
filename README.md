@@ -214,7 +214,7 @@ Option très drôle : afficher une de tes vraies photos de la période sur la ca
 ### Niveau Godzilla (mode infini)
 - **Accès** : un bouton à part, "Lancer Godzilla", sur la page du jeu, sous `PRESS START`. Ouvert à tous.
 - **Principe** : course sans fin dans une ville attaquée. En fond, un grand kaïju debout (dessin original en pixel art, pas celui des films : sprites `kaiju_*` dans `sprites.js`) crache un laser par cycles de 6 secondes : ses pics s'allument, il tire en balayant les immeubles, explosion à l'impact, puis repos.
-- **Piste** : construite au fur et à mesure en enchaînant des tronçons tirés au hasard (mêmes figures que les niveaux, voir `GODZILLA` dans `levels.js`). La vitesse part de 180 et monte jusqu'à 320.
+- **Piste** : construite au fur et à mesure en enchaînant des tronçons tirés au hasard (mêmes figures que les niveaux, voir `GODZILLA` dans `levels.js`). La vitesse part de 180 et monte en continu (+10 tous les 250 m), jusqu'à 350 (atteint à 4 250 m). Les obstacles sont espacés de façon irrégulière, jamais en dessous de la distance qui permet d'atterrir et de ressauter.
 - **Points** : +10 par objet, +100 tous les 200 m. 3 vies, même recul après un choc. Pas de quiz.
 - **À ramasser** : sushis, canettes, médailles. **À sauter** : barrières de police, gravats, traces de laser, voitures de police.
 - **Personnage** : le look "Level 31" (chemise à fleurs, lunettes de soleil).

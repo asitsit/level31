@@ -84,7 +84,6 @@ function finGodzilla(partie) {
   const record = total > ancien;
   if (record) localStorage.setItem(CLE_RECORD_GODZILLA, String(total));
   afficherRecordGodzilla();
-rafraichirGodzilla();
   $("#fin-titre").textContent = "GODZILLA T'A EU !";
   $("#fin-score").textContent = total;
   const distance = metres(partie.distance);
@@ -262,6 +261,7 @@ remplirConfig();
 sceneDiscrete();
 $("#btn-start").addEventListener("click", () => demarrer("normal"));
 $("#btn-godzilla").addEventListener("click", () => demarrer("godzilla"));
+rafraichirGodzilla();
 
 // Bouton son : coupe ou remet la musique (choix retenu sur le téléphone)
 function afficherSon() {

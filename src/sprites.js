@@ -76,6 +76,10 @@ const PERSOS = {
     sansManches: true, chaussures: "#FBFBFF" },
   marie: { nom: "Le marié", peau: "#F2C29B", cheveux: "#4A2F1C", coiffure: "court", haut: "#2E7D4F", col: "#F4F4FF",
     ouvert: true, noeud: "#1B1B22", bas: "#2E7D4F", chaussures: "#2B1D14" },
+  // Niveau Godzilla : tenue d'aventurier (chemise kaki retroussée, bandoulière, cargo, chaussures de marche)
+  aventurier: { nom: "L'aventurier", peau: "#EDBB93", cheveux: "#3B2618", coiffure: "court", lunettes: "#3A3A44",
+    barbe: "#3B2618", haut: "#C9A56B", manchesCourtes: true, bandouliere: "#6B3E22", ceinture: "#3A2414",
+    bas: "#5B5A3A", chaussures: "#5A3A22" },
   // Figurants (obstacles)
   parent: { peau: "#EDBB93", cheveux: "#6B4A2E", coiffure: "chignon", haut: "#8E5BA8", bas: "#3B3F4A", chaussures: "#2B2B33", colere: true },
   prof: { peau: "#EDBB93", cheveux: "#B8B8B8", coiffure: "degarni", lunettes: "#5A5A66", haut: "#8D6E63", col: "#E8E2D0",
@@ -127,6 +131,24 @@ function personnage(p, o, vue, pose, dy = 0) {
   // Buste
   p.boite(5, Y(11), 8, 8, o.haut);
   if (o.bande) p.rect(5, Y(14), 8, 2, rampe(o.bande).b);
+  if (o.ceinture) {
+    p.rect(5, Y(18), 8, 1, o.ceinture);
+    if (face) p.set(9, Y(18), "#D4A017"); // boucle
+  }
+  if (o.bandouliere) {
+    // Bandoulière en cuir en travers du buste, petite sacoche sur la hanche
+    const c = rampe(o.bandouliere);
+    for (let i = 0; i < 7; i++) {
+      const x = face ? 6 + i : 12 - i;
+      p.set(x, Y(11 + i), c.b);
+      p.set(x + (face ? 1 : -1), Y(11 + i), c.s1);
+    }
+    p.boite(face ? 11 : 4, Y(16), 3, 3, o.bandouliere, { reflet: false });
+  }
+  if (o.manchesCourtes && o.haut === "#C9A56B") {
+    // Poches de poitrine de la chemise d'aventurier
+    if (face) { p.rect(6, Y(13), 2, 2, rampe(o.haut).s1); p.rect(10, Y(13), 2, 2, rampe(o.haut).s1); }
+  }
   if (o.fleurs) {
     [[6, 12], [10, 13], [7, 16], [11, 17], [9, 15]].forEach(([x, y], i) => p.set(x, Y(y), o.fleurs[i % o.fleurs.length]));
     [[6, 13], [10, 12], [8, 16]].forEach(([x, y], i) => p.set(x, Y(y), o.fleurs[(i + 1) % o.fleurs.length]));
