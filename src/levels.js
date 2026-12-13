@@ -218,14 +218,24 @@ const TRONCONS_GODZILLA = [
   "B0+B1+L-1:1 L-1:2 T-1",
 ];
 
+// Tronçons plus chargés en obstacles, de plus en plus fréquents une fois la vitesse maximale atteinte
+const TRONCONS_DENSES = [
+  "T0 S1+S-1 H",
+  "B-1+S1+L0:1 P0 T0",
+  "S0+S1+L-1:1 H T-1",
+  "P1 B0+S-1+L1:1 H",
+  "H T1 S-1+S0+A1",
+];
+
 export const GODZILLA = {
   id: "godzilla",
   infini: true,
   theme: "godzilla",
   vies: 1,                   // une seule vie : le moindre choc termine la partie
-  vitesse: 180,              // vitesse de départ...
+  vitesse: 250,              // vitesse de départ...
   acceleration: 0.004,       // ... qui monte en continu : +10 tous les 250 m (2500 unités)...
-  vitesseMax: 350,           // ... jusqu'à 350 (atteint à 4 250 m)
+  vitesseMax: 350,           // ... jusqu'à 350 (atteint à 2 500 m)
+  densification: 30000,      // ensuite, les obstacles se resserrent progressivement sur 3 000 m
   palier: 2000,              // +100 points tous les 2000 (affiché "200 M")
   longueur: Infinity,
   motifs: [],
@@ -234,10 +244,14 @@ export const GODZILLA = {
   /**
    * Un tronçon de piste commençant à x0. alea : nombre entre 0 et 1.
    * ecart : espace minimal entre deux figures à la vitesse actuelle (le moteur le calcule) ;
-   * chaque écart est tiré entre ce minimum et 1,8 fois plus, pour un rythme irrégulier.
+   * chaque écart est tiré entre ce minimum et jusqu'à 1,8 fois plus, pour un rythme irrégulier.
+   * densite (0 à 1) : une fois la vitesse maximale atteinte, les écarts se resserrent vers le
+   * minimum et les tronçons chargés deviennent plus fréquents. Jamais sous le minimum de sécurité.
    */
-  troncon(x0, alea, ecart = 160) {
-    const texte = TRONCONS_GODZILLA[Math.floor(alea() * TRONCONS_GODZILLA.length)];
-    return programme(texte, { debut: x0, ecart: () => Math.round(ecart * (1 + alea() * alea() * 0.8)) });
+  troncon(x0, alea, ecart = 160, densite = 0) {
+    const liste = alea() < densite * 0.6 ? TRONCONS_DENSES : TRONCONS_GODZILLA;
+    const texte = liste[Math.floor(alea() * liste.length)];
+    const marge = 0.8 * (1 - densite * 0.85);
+    return programme(texte, { debut: x0, ecart: () => Math.round(ecart * (1 + alea() * alea() * marge)) });
   },
 };

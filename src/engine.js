@@ -135,11 +135,20 @@ function alimenter(partie) {
   while (partie.finGeneree < partie.distance + VISIBLE + 400) {
     // Plus on va vite, plus les figures s'espacent : on a toujours le temps d'atterrir et de ressauter
     const ecart = ecartSur(partie);
-    const motifs = niveau.troncon(partie.finGeneree + Math.round(ecart * (1 + partie.alea() * 0.9)), partie.alea, ecart);
+    const d = densite(partie);
+    const motifs = niveau.troncon(partie.finGeneree + Math.round(ecart * (1 + partie.alea() * 0.9 * (1 - d))), partie.alea, ecart, d);
     partie.entites.push(...motifs.map(partie.attribuer));
     partie.finGeneree = motifs[motifs.length - 1].x;
   }
   if (partie.entites.length > 60) partie.entites = partie.entites.filter((e) => e.x > partie.distance - 300);
+}
+
+/** Mode infini : 0 tant que la vitesse monte, puis grandit jusqu'à 1 (piste de plus en plus chargée). */
+export function densite(partie) {
+  const n = partie.niveau;
+  if (!n.infini || !n.acceleration) return 0;
+  const vitesseAtteinte = (n.vitesseMax - n.vitesse) / n.acceleration;
+  return Math.max(0, Math.min(1, (partie.distance - vitesseAtteinte) / n.densification));
 }
 
 /** Écart minimal entre deux obstacles d'une même voie à la vitesse actuelle (avec une marge). */
@@ -319,7 +328,7 @@ function avancerInfini(partie) {
     if (libres.length) {
       const voie = libres[Math.floor(partie.alea() * libres.length)];
       partie.evenements.push({ type, voie, x, t0: partie.temps, impact: false });
-      partie.prochainEvenement = partie.distance + 1000 + partie.alea() * 900;
+      partie.prochainEvenement = partie.distance + (1000 + partie.alea() * 900) * (1 - 0.45 * densite(partie));
     } else {
       partie.prochainEvenement = partie.distance + 120; // pas de place sûre ici : on réessaie un peu plus loin
     }

@@ -79,7 +79,9 @@ h2 { font-size: 14px; color: var(--cyan); text-transform: uppercase; }
 }
 
 /* ---------- Accueil : un seul écran, sans scroll ---------- */
-.page-accueil { height: 100vh; height: 100svh; overflow: hidden; }
+/* Hauteur visible réelle (barres du navigateur exclues). Le min-height du body est annulé :
+   sinon, sur Chrome Android, la page fait la hauteur maximale et le bas passe sous la barre du bas. */
+.page-accueil { min-height: 0; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden; }
 
 .accueil {
   height: 100%;
@@ -92,12 +94,12 @@ h2 { font-size: 14px; color: var(--cyan); text-transform: uppercase; }
   text-align: center;
 }
 
-.surtitre { margin: 4vh 0 2vh; color: var(--cyan); font-family: var(--pixel); font-size: 10px; letter-spacing: 3px; }
+.surtitre { margin: 3dvh 0 1.5dvh; color: var(--cyan); font-family: var(--pixel); font-size: 10px; letter-spacing: 3px; }
 
 /* Logo en relief : extrusion par ombres empilées */
 .logo {
   margin: 0;
-  font-size: clamp(34px, 12vw, 56px);
+  font-size: clamp(28px, min(12vw, 8dvh), 56px);
   line-height: 1.15;
   color: var(--rose);
   transform: perspective(400px) rotateX(14deg);
@@ -117,15 +119,15 @@ h2 { font-size: 14px; color: var(--cyan); text-transform: uppercase; }
 }
 
 .date { position: relative; text-shadow: 0 2px 0 var(--fond), 0 0 10px var(--fond), 0 0 18px var(--fond); }
-.date { margin: 3vh 0 0; font-size: 24px; color: var(--cyan); }
+.date { margin: 2dvh 0 0; font-size: 24px; color: var(--cyan); }
 
 .menu {
   margin-top: auto;
-  margin-bottom: 4vh;
+  margin-bottom: 2dvh;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: clamp(12px, 2.5dvh, 22px);
 }
 
 /* ---------- Pages internes ---------- */
