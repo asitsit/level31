@@ -30,9 +30,15 @@
         <li><span class="touche">♥ ♥ ♥</span> 3 vies pour toute la partie</li>
       </ul>
       <button id="btn-start" class="btn btn-gros btn-rose btn-plein btn-pulse" type="button">PRESS START</button>
+      <!-- Classement général, dans la même case -->
+      <div id="classement">
+        <h3 class="titre-classement">Classement général</h3>
+        <ol id="top10" class="top10"><li class="vide">Chargement...</li></ol>
+        <p class="lot"><span class="etoile">★</span> <span data-config="LOT"></span></p>
+      </div>
     </section>
 
-    <!-- Mode infini, à part du classement -->
+    <!-- Niveau Godzilla (mode infini), en bas, avec son propre classement -->
     <section class="carte carte-godzilla">
       <h2>Niveau Godzilla</h2>
       <p>Tu as tout fini ? Le monstre attaque la ville : course infinie, ça accélère sans arrêt. Une seule vie, pas de quiz : va le plus loin possible.</p>
@@ -40,14 +46,6 @@
       <h3 class="titre-godzilla">Classement Godzilla</h3>
       <ol id="top-godzilla" class="top10"><li class="vide">Chargement...</li></ol>
       <p class="aide">Ton record sur ce téléphone : <span id="record-godzilla">0</span> pts. Classement séparé du concours.</p>
-    </section>
-
-    <!-- Classement -->
-    <section id="classement" class="carte">
-      <h2>High scores</h2>
-      <p class="cloture">Clôture dans <span id="compte-rebours">...</span></p>
-      <ol id="top10" class="top10"><li class="vide">Chargement...</li></ol>
-      <p class="lot"><span class="etoile">★</span> <span data-config="LOT"></span></p>
     </section>
   </main>
 

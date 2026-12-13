@@ -291,6 +291,7 @@ body.popup-ouverte { overflow: hidden; }
 .carte-godzilla { border-color: rgba(46, 139, 255, .8); box-shadow: 0 0 24px rgba(46, 139, 255, .3), 0 14px 30px rgba(0, 0, 0, .5); }
 .carte-godzilla h2 { color: #6FF7FF; }
 .carte-godzilla p { margin: 0 0 12px; }
+.titre-classement { margin: 24px 0 10px; font-family: var(--pixel); font-size: 11px; font-weight: normal; color: var(--cyan); }
 .titre-godzilla { margin: 20px 0 10px; font-family: var(--pixel); font-size: 11px; font-weight: normal; color: #6FF7FF; }
 .top10 li .dist { color: var(--texte); opacity: .7; }
 .btn-son { right: 60px; font-family: var(--pixel); font-size: 16px; }

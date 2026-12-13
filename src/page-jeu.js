@@ -235,26 +235,6 @@ async function rafraichirGodzilla() {
   }
 }
 
-function compteARebours() {
-  const cible = Date.parse(CONFIG.CLOTURE_ISO);
-  const el = $("#compte-rebours");
-  let id = null;
-  const maj = () => {
-    const reste = cible - Date.now();
-    if (reste <= 0) {
-      el.parentElement.textContent = "Classement clos. Rendez-vous au bar !";
-      clearInterval(id);
-      return;
-    }
-    const j = Math.floor(reste / 86400000);
-    const h = Math.floor((reste % 86400000) / 3600000);
-    const m = Math.floor((reste % 3600000) / 60000);
-    el.textContent = j > 0 ? `${j} j ${h} h ${m} min` : `${h} h ${m} min`;
-  };
-  maj();
-  id = setInterval(maj, 30000);
-}
-
 // ---------- Démarrage ----------
 
 remplirConfig();
@@ -286,5 +266,4 @@ $("#btn-voir").addEventListener("click", () => {
   (mode === "godzilla" ? $(".carte-godzilla") : $("#classement")).scrollIntoView({ block: "start" });
 });
 $("#form-score").addEventListener("submit", enregistrer);
-compteARebours();
 rafraichirClassement();
